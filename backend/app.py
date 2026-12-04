@@ -1,6 +1,7 @@
 from datetime import datetime
 import os
 import random
+import re
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import mysql.connector
@@ -79,7 +80,94 @@ def obtener_carreras():
 
 
 # ---------------------------------------------------------
-# 2. REGISTRO DE ESTUDIANTE (RF-06, RNF-03)
+# SOLICITUD PÚBLICA DE INSCRIPCIÓN (sin crear una cuenta)
+# ---------------------------------------------------------
+@app.route('/api/solicitudes-inscripcion', methods=['POST'])
+def crear_solicitud_inscripcion():
+    datos = request.get_json(silent=True) or {}
+    nombres = str(datos.get('nombres') or '').strip()
+    apellidos = str(datos.get('apellidos') or '').strip()
+    correo = str(datos.get('correo') or '').strip().lower()
+    telefono = str(datos.get('telefono') or '').strip()
+
+    try:
+        id_carrera = int(datos.get('id_carrera'))
+        id_turno = int(datos.get('id_turno'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Selecciona una especialidad y un turno válidos.'}), 400
+
+    if not nombres or len(nombres) > 100:
+        return jsonify({'error': 'Ingresa nombres válidos (máximo 100 caracteres).'}), 400
+    if not apellidos or len(apellidos) > 100:
+        return jsonify({'error': 'Ingresa apellidos válidos (máximo 100 caracteres).'}), 400
+    if len(correo) > 150 or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', correo):
+        return jsonify({'error': 'Ingresa un correo electrónico válido.'}), 400
+    if not re.fullmatch(r'[0-9+()\-\s]{7,20}', telefono) or sum(caracter.isdigit() for caracter in telefono) < 7:
+        return jsonify({'error': 'Ingresa un número de celular válido.'}), 400
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT s.vacantes
+            FROM carreras c
+            JOIN secciones_turnos s ON s.id_carrera = c.id_carrera
+            WHERE c.id_carrera = %s
+              AND s.id_turno = %s
+              AND c.estado = 'publicada'
+            """,
+            (id_carrera, id_turno)
+        )
+        turno = cursor.fetchone()
+        if not turno:
+            return jsonify({'error': 'La especialidad o el turno seleccionado ya no está disponible.'}), 400
+        if turno['vacantes'] <= 0:
+            return jsonify({'error': 'No quedan vacantes disponibles en ese turno.'}), 409
+
+        codigo = None
+        for _ in range(10):
+            candidato = f"PRE-{datetime.now().year}-{random.randint(1000, 9999)}"
+            try:
+                cursor.execute(
+                    """
+                    INSERT INTO solicitudes_inscripcion
+                        (codigo_seguimiento, nombres, apellidos, correo, telefono, id_carrera, id_turno)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (candidato, nombres, apellidos, correo, telefono, id_carrera, id_turno)
+                )
+                codigo = candidato
+                break
+            except mysql.connector.IntegrityError:
+                continue
+
+        if not codigo:
+            conn.rollback()
+            return jsonify({'error': 'No se pudo generar un código de seguimiento. Intenta nuevamente.'}), 500
+
+        conn.commit()
+        return jsonify({
+            'mensaje': 'Solicitud de inscripción recibida.',
+            'codigo_seguimiento': codigo,
+            'estado': 'Recibida'
+        }), 201
+
+    except mysql.connector.Error as err:
+        if conn:
+            conn.rollback()
+        return jsonify({'error': f'Error de base de datos: {err}'}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if conn and conn.is_connected():
+            conn.close()
+
+
+# ---------------------------------------------------------
+# 2. REGISTRO DE ESTUDIANTE (RF-06, RF-07, RNF-03)
 # ---------------------------------------------------------
 @app.route('/api/registro', methods=['POST'])
 def registrar_estudiante():

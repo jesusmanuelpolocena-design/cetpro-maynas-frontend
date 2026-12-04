@@ -3,1000 +3,181 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema de Automatrícula | CETPRO MAYNAS</title>
+  <title>Automatrícula | CETPRO MAYNAS</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-  
   <style>
     :root {
-      --primary-blue: #072963;
-      --primary-blue-hover: #0a3887;
-      --accent-gold: #f5b400;
-      --accent-gold-hover: #e0a400;
-      --bg-light: #f3f6fb;
-      --text-dark: #1e293b;
-      --text-muted: #64748b;
-      --border-color: #cbd5e1;
-      --success-green: #10b981;
+      --azul: #072963;
+      --azul-hover: #0a3887;
+      --dorado: #f5b400;
+      --fondo: #f3f6fb;
+      --texto: #1e293b;
+      --muted: #64748b;
+      --borde: #cbd5e1;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      background-color: var(--primary-blue);
-      background-image: 
-        linear-gradient(rgba(7, 41, 99, 0.78), rgba(7, 41, 99, 0.85)), 
-        url("img/fachada-cetpro.jpeg");
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
-      color: var(--text-dark);
+      margin: 0;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      color: var(--texto);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: linear-gradient(rgba(7, 41, 99, 0.82), rgba(7, 41, 99, 0.88)), url("img/fachada-cetpro.jpeg") center / cover fixed;
     }
 
     header {
-      background-color: rgba(7, 41, 99, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 4px solid var(--accent-gold);
-      padding: 1rem 5%;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem 5%;
       color: white;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      background: rgba(7, 41, 99, 0.96);
+      border-bottom: 4px solid var(--dorado);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.25rem;
-      letter-spacing: 0.5px;
-    }
-
-    .brand-subtitle {
-      color: var(--accent-gold);
-      font-size: 0.9rem;
-      font-weight: 500;
-      border-left: 1px solid rgba(255,255,255,0.3);
-      padding-left: 12px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .back-link, .logout-btn {
-      color: white;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .back-link:hover, .logout-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    .logout-btn {
-      background: rgba(239, 68, 68, 0.25);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      display: none;
-    }
-
-    .logout-btn:hover {
-      background: rgba(239, 68, 68, 0.45);
-    }
+    .marca { display: flex; align-items: center; gap: 12px; }
+    .marca img { width: 64px; height: 64px; object-fit: contain; }
+    .marca strong { display: block; font-size: 1.15rem; }
+    .marca .subtitulo { color: var(--dorado); font-size: 0.82rem; }
+    .volver { color: white; text-decoration: none; font-weight: 600; }
+    .volver:hover { color: var(--dorado); }
 
     main {
       flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2.5rem 1rem;
-    }
-
-    /* --- TARJETA DE LOGIN / REGISTRO --- */
-    .auth-card {
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(10px);
-      width: 100%;
-      max-width: 520px;
-      border-radius: 20px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-    }
-
-    .tabs-container {
-      display: flex;
-      background: #f1f5f9;
-      padding: 6px;
-      margin: 24px 24px 0 24px;
-      border-radius: 12px;
-      position: relative;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      background: transparent;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      border-radius: 8px;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .tab-btn.active {
-      color: var(--primary-blue);
-    }
-
-    .tab-indicator {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      width: calc(50% - 6px);
-      height: calc(100% - 12px);
-      background: white;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 1;
-    }
-
-    .form-wrapper {
-      padding: 28px 32px 32px 32px;
-    }
-
-    .form-section {
-      display: none;
-    }
-
-    .form-section.active {
-      display: block;
-    }
-
-    .form-header {
-      margin-bottom: 24px;
-      text-align: center;
-    }
-
-    .form-header h2 {
-      color: var(--primary-blue);
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .form-header p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    .input-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      place-items: center;
+      padding: 2rem 1rem;
     }
 
-    .input-group {
-      margin-bottom: 16px;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--primary-blue);
-      margin-bottom: 6px;
-    }
-
-    .input-field {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-field i.left-icon {
-      position: absolute;
-      left: 14px;
-      color: var(--text-muted);
-      font-size: 1.15rem;
-    }
-
-    .input-field input, .input-field select {
-      width: 100%;
-      padding: 12px 14px 12px 42px;
-      border: 1.5px solid var(--border-color);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      background: #f8fafc;
-      color: var(--text-dark);
-    }
-
-    .input-field input:focus, .input-field select:focus {
-      outline: none;
-      border-color: var(--primary-blue);
-      background: white;
-      box-shadow: 0 0 0 4px rgba(7, 41, 99, 0.08);
-    }
-
-    .toggle-password {
-      position: absolute;
-      right: 14px;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 1.15rem;
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 10px;
-      transition: all 0.2s ease;
-    }
-
-    .btn-submit:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-blue {
-      background: var(--primary-blue);
-      color: white;
-      box-shadow: 0 4px 12px rgba(7, 41, 99, 0.2);
-    }
-
-    .btn-blue:hover:not(:disabled) {
-      background: var(--primary-blue-hover);
-      transform: translateY(-2px);
-    }
-
-    .btn-gold {
-      background: var(--accent-gold);
-      color: var(--primary-blue);
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(245, 180, 0, 0.25);
-    }
-
-    .btn-gold:hover:not(:disabled) {
-      background: var(--accent-gold-hover);
-      transform: translateY(-2px);
-    }
-
-    .forgot-pass {
-      display: block;
-      text-align: right;
-      font-size: 0.85rem;
-      color: var(--primary-blue);
-      text-decoration: none;
-      font-weight: 500;
-      margin-top: -8px;
-      margin-bottom: 18px;
-    }
-
-    /* --- PANEL DE AUTOMATRÍCULA (POST-LOGIN) --- */
-    .portal-card {
-      display: none;
+    .tarjeta {
+      width: min(100%, 720px);
+      padding: clamp(1.4rem, 4vw, 2.5rem);
       background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.3);
+    }
+
+    .encabezado { margin-bottom: 1.5rem; text-align: center; }
+    .encabezado i { color: var(--dorado); font-size: 2.4rem; }
+    h1 { margin: 0.3rem 0 0.5rem; color: var(--azul); font-size: clamp(1.5rem, 4vw, 2rem); }
+    .encabezado p { margin: 0; color: var(--muted); line-height: 1.6; }
+
+    form { display: grid; gap: 1rem; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .campo label { display: block; margin-bottom: 0.4rem; color: var(--azul); font-size: 0.88rem; font-weight: 700; }
+    .campo input, .campo select {
       width: 100%;
-      max-width: 780px;
-      border-radius: 20px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
-      padding: 32px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      min-height: 48px;
+      padding: 0.75rem 0.85rem;
+      color: var(--texto);
+      font: inherit;
+      background: #f8fafc;
+      border: 1px solid var(--borde);
+      border-radius: 9px;
     }
 
-    .student-banner {
-      background: linear-gradient(135deg, var(--primary-blue), #0d3b8c);
-      color: white;
-      padding: 20px 24px;
-      border-radius: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-      border-left: 6px solid var(--accent-gold);
+    .campo input:focus, .campo select:focus {
+      outline: 3px solid rgba(7, 41, 99, 0.13);
+      border-color: var(--azul);
     }
 
-    .student-banner h2 {
-      font-size: 1.3rem;
-      margin-bottom: 4px;
-    }
-
-    .student-banner p {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-    }
-
-    .badge-periodo {
-      background: var(--accent-gold);
-      color: var(--primary-blue);
+    .ayuda { color: var(--muted); font-size: 0.8rem; }
+    .boton {
+      min-height: 50px;
+      padding: 0.8rem 1rem;
+      color: var(--azul);
+      font: inherit;
       font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.85rem;
+      background: var(--dorado);
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
     }
 
-    .constancia-box {
-      display: none;
-      background: #ecfdf5;
-      border: 2px solid var(--success-green);
-      border-radius: 14px;
-      padding: 24px;
-      margin-top: 24px;
-    }
-
-    .constancia-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #065f46;
-      margin-bottom: 16px;
-    }
-
-    .constancia-header i {
-      font-size: 2rem;
-      color: var(--success-green);
-    }
-
-    .constancia-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      background: white;
-      padding: 16px;
-      border-radius: 10px;
-      border: 1px solid #a7f3d0;
-    }
-
-    .constancia-item span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .constancia-item strong {
-      font-size: 0.95rem;
-      color: var(--text-dark);
-    }
+    .boton:hover:not(:disabled) { background: #e0a400; }
+    .boton:disabled { cursor: wait; opacity: 0.7; }
+    .mensaje { display: none; padding: 0.9rem 1rem; border-radius: 8px; line-height: 1.5; }
+    .mensaje.visible { display: block; }
+    .mensaje.error { color: #991b1b; background: #fee2e2; }
+    .mensaje.exito { color: #065f46; background: #d1fae5; }
+    footer { padding: 1rem; color: #e2e8f0; font-size: 0.82rem; text-align: center; }
 
     @media (max-width: 600px) {
-      .brand-subtitle { display: none; }
-      .input-row { grid-template-columns: 1fr; gap: 0; }
-      .form-wrapper, .portal-card { padding: 24px 20px; }
+      header { align-items: flex-start; }
+      .marca img { width: 52px; height: 52px; }
+      .marca span { display: none; }
+      .fila { grid-template-columns: 1fr; gap: 0; }
     }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="brand">
-      <span class="brand-title">CETPRO MAYNAS</span>
-      <span class="brand-subtitle">Sistema de Automatrícula en Línea</span>
-    </div>
-    <div class="header-actions">
-      <a href="index.html" class="back-link">
-        <i class='bx bx-arrow-back'></i> Volver a la Web
-      </a>
-      <button class="logout-btn" id="btnLogout" type="button">
-        <i class='bx bx-log-out'></i> Cerrar Sesión
-      </button>
-    </div>
+    <a class="marca" href="index.html" style="color:inherit;text-decoration:none">
+      <img src="img/lg-maynas.png" alt="Logo CETPRO Maynas">
+      <span><strong>CETPRO MAYNAS</strong><span class="subtitulo">Iquitos - Loreto | Formación Técnica</span></span>
+    </a>
+    <a class="volver" href="index.html"><i class="bx bx-arrow-back"></i> Volver a la web</a>
   </header>
 
   <main>
-    <!-- 1. TARJETA DE ACCESO Y REGISTRO -->
-    <div class="auth-card" id="authCard">
-      <div class="tabs-container">
-        <div class="tab-indicator" id="tabIndicator"></div>
-        <button class="tab-btn active" type="button" id="btnLogin">
-          <i class='bx bx-log-in-circle'></i> Iniciar Sesión
-        </button>
-        <button class="tab-btn" type="button" id="btnRegister">
-          <i class='bx bx-user-plus'></i> Crear Cuenta
-        </button>
+    <section class="tarjeta" aria-labelledby="titulo">
+      <div class="encabezado">
+        <i class="bx bx-edit"></i>
+        <h1 id="titulo">Solicitud de inscripción</h1>
+        <p>Completa tus datos y elige la especialidad y el turno de tu interés. No necesitas crear una cuenta.</p>
       </div>
 
-      <div class="form-wrapper">
-        <!-- FORMULARIO 1: INICIAR SESIÓN -->
-        <form class="form-section active" id="formLogin">
-          <div class="form-header">
-            <h2>¡Bienvenido de nuevo!</h2>
-            <p>Ingresa con tu DNI o correo electrónico registrado.</p>
+      <form id="formInscripcion">
+        <div class="fila">
+          <div class="campo">
+            <label for="nombres">Nombres</label>
+            <input id="nombres" name="nombres" type="text" maxlength="100" autocomplete="given-name" required>
           </div>
-
-          <div class="input-group">
-            <label>DNI o Correo Electrónico</label>
-            <div class="input-field">
-              <i class='bx bx-id-card left-icon'></i>
-              <input type="text" id="loginUser" placeholder="Ej. 71234567 o correo@ejemplo.com" required>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label>Contraseña</label>
-            <div class="input-field">
-              <i class='bx bx-lock-alt left-icon'></i>
-              <input type="password" id="loginPass" placeholder="••••••••" required>
-              <button type="button" class="toggle-password" data-target="loginPass">
-                <i class='bx bx-show'></i>
-              </button>
-            </div>
-          </div>
-
-          <a href="#" class="forgot-pass" id="forgotPassLink">¿Olvidaste tu contraseña?</a>
-
-          <button type="submit" class="btn-submit btn-blue" id="btnSubmitLogin">
-            Ingresar al Portal <i class='bx bx-right-arrow-alt'></i>
-          </button>
-        </form>
-
-        <!-- FORMULARIO 2: CREAR CUENTA -->
-        <form class="form-section" id="formRegister">
-          <div class="form-header">
-            <h2>Crear Cuenta de Estudiante</h2>
-            <p>Regístrate por primera vez para solicitar tu matrícula.</p>
-          </div>
-
-          <div class="input-group">
-            <label>Número de DNI</label>
-            <div class="input-field">
-              <i class='bx bx-id-card left-icon'></i>
-              <input type="text" id="regDni" maxlength="8" placeholder="8 dígitos" required>
-            </div>
-          </div>
-
-          <div class="input-row">
-            <div class="input-group">
-              <label>Nombres</label>
-              <div class="input-field">
-                <i class='bx bx-user left-icon'></i>
-                <input type="text" id="regNombres" placeholder="Tus nombres" required>
-              </div>
-            </div>
-
-            <div class="input-group">
-              <label>Apellidos</label>
-              <div class="input-field">
-                <i class='bx bx-user left-icon'></i>
-                <input type="text" id="regApellidos" placeholder="Tus apellidos" required>
-              </div>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label>Correo Electrónico</label>
-            <div class="input-field">
-              <i class='bx bx-envelope left-icon'></i>
-              <input type="email" id="regCorreo" placeholder="correo@ejemplo.com" required>
-            </div>
-          </div>
-
-          <div class="input-row">
-            <div class="input-group">
-              <label>Teléfono / Celular</label>
-              <div class="input-field">
-                <i class='bx bx-phone left-icon'></i>
-                <input type="tel" id="regTelefono" maxlength="9" placeholder="999 999 999" required>
-              </div>
-            </div>
-
-            <div class="input-group">
-              <label>Contraseña</label>
-              <div class="input-field">
-                <i class='bx bx-lock-alt left-icon'></i>
-                <input type="password" id="regPass" placeholder="Mínimo 6 caracteres" required>
-                <button type="button" class="toggle-password" data-target="regPass">
-                  <i class='bx bx-show'></i>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" class="btn-submit btn-gold" id="btnSubmitRegister">
-            Registrarme ahora <i class='bx bx-check-circle'></i>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- 2. PANEL DE SELECCIÓN DE ESPECIALIDAD (SE MUESTRA AL INICIAR SESIÓN) -->
-    <div class="portal-card" id="portalCard">
-      <div class="student-banner">
-        <div>
-          <h2 id="welcomeStudent">Bienvenido, Estudiante</h2>
-          <p id="studentDniInfo">DNI: -------- | Correo: --------</p>
-        </div>
-        <span class="badge-periodo">Periodo Académico 2026</span>
-      </div>
-
-      <form id="formMatricula">
-        <div class="input-row">
-          <div class="input-group">
-            <label>Nivel Formativo</label>
-            <div class="input-field">
-              <i class='bx bx-layer left-icon'></i>
-              <select id="selectNivel" required>
-                <option value="">Selecciona nivel...</option>
-                <option value="auxiliar">Auxiliar Técnico (1 año)</option>
-                <option value="tecnico">Técnico (2 años)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label>Especialidad / Carrera</label>
-            <div class="input-field">
-              <i class='bx bx-briefcase-alt-2 left-icon'></i>
-              <select id="selectCarrera" required>
-                <option value="">Primero elige un nivel...</option>
-              </select>
-            </div>
+          <div class="campo">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" name="apellidos" type="text" maxlength="100" autocomplete="family-name" required>
           </div>
         </div>
 
-        <div class="input-row">
-          <div class="input-group">
-            <label>Turno de Estudio</label>
-            <div class="input-field">
-              <i class='bx bx-time-five left-icon'></i>
-              <select id="selectTurno" required>
-                <option value="">Selecciona turno...</option>
-                <option value="Mañana (8:00 a.m. - 12:30 p.m.)">Mañana (8:00 a.m. - 12:30 p.m.)</option>
-                <option value="Tarde (2:00 p.m. - 6:30 p.m.)">Tarde (2:00 p.m. - 6:30 p.m.)</option>
-                <option value="Noche (6:30 p.m. - 10:00 p.m.)">Noche (6:30 p.m. - 10:00 p.m.)</option>
-              </select>
-            </div>
+        <div class="fila">
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" name="correo" type="email" maxlength="150" autocomplete="email" required>
           </div>
-
-          <div class="input-group">
-            <label>Modalidad</label>
-            <div class="input-field">
-              <i class='bx bx-building-house left-icon'></i>
-              <select id="selectModalidad" required>
-                <option value="Presencial - Sede Central Iquitos">Presencial - Sede Central Iquitos</option>
-              </select>
-            </div>
+          <div class="campo">
+            <label for="celular">Número de celular</label>
+            <input id="celular" name="celular" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" required>
           </div>
         </div>
 
-        <button type="submit" class="btn-submit btn-gold" id="btnConfirmarMatricula">
-          Confirmar Solicitud de Matrícula <i class='bx bx-check-shield'></i>
-        </button>
+        <div class="fila">
+          <div class="campo">
+            <label for="carrera">Carrera o especialidad</label>
+            <select id="carrera" name="id_carrera" required disabled>
+              <option value="">Cargando especialidades...</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="turno">Turno</label>
+            <select id="turno" name="id_turno" required disabled>
+              <option value="">Primero elige una especialidad</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="ayuda">Esta solicitud será recibida por CETPRO Maynas. La institución se comunicará contigo para confirmar los siguientes pasos.</p>
+        <div id="mensaje" class="mensaje" role="status" aria-live="polite"></div>
+        <button id="enviar" class="boton" type="submit" disabled>Enviar solicitud de inscripción</button>
       </form>
-
-      <!-- CONSTANCIA DE MATRÍCULA GENERADA -->
-      <div class="constancia-box" id="constanciaBox">
-        <div class="constancia-header">
-          <i class='bx bxs-badge-check'></i>
-          <div>
-            <h3>¡Solicitud de Matrícula Registrada!</h3>
-            <p style="font-size: 0.85rem;">Acércate a secretaría con tu DNI físico y foto tamaño carné para validar tu vacante.</p>
-          </div>
-        </div>
-        <div class="constancia-grid" id="constanciaDatos"></div>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      collection,
-      query,
-      where,
-      getDocs,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyA6Ut4UupyDFTqU5wEQ7BGA2T6KgM-ePbQ",
-      authDomain: "cetpro-maynas-19240.firebaseapp.com",
-      projectId: "cetpro-maynas-19240",
-      storageBucket: "cetpro-maynas-19240.firebasestorage.app",
-      messagingSenderId: "683371888477",
-      appId: "1:683371888477:web:48691070ff0c2cc87b12b4"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const especialidadesPorNivel = {
-      auxiliar: [
-        "Soporte Técnico y Operaciones de Centros de Cómputo",
-        "Asistente en Contabilidad",
-        "Recepción para Servicios de Hostelería",
-        "Apoyo Administrativo (Secretariado)",
-        "Estampado de Prendas de Vestir",
-        "Operaciones de Almacenamiento"
-      ],
-      tecnico: [
-        "Plataformas y Servicios de Tecnologías de la Información",
-        "Cocina y Servicios Gastronómicos",
-        "Estilismo",
-        "Mantenimiento de Sistemas Eléctricos",
-        "Bar y Coctelería",
-        "Mantenimiento de Motos y Vehículos Afines",
-        "Administración Industrial",
-        "Panadería y Pastelería",
-        "Soldadura Industrial",
-        "Mecánica Automotriz",
-        "Fabricación de Prendas de Vestir",
-        "Fabricación de Calzado y Marroquinería"
-      ]
-    };
-
-    let usuarioActivo = null;
-
-    function switchTab(tab) {
-      const indicator = document.getElementById('tabIndicator');
-      const btnLogin = document.getElementById('btnLogin');
-      const btnRegister = document.getElementById('btnRegister');
-      const formLogin = document.getElementById('formLogin');
-      const formRegister = document.getElementById('formRegister');
-
-      if (tab === 'login') {
-        indicator.style.transform = 'translateX(0)';
-        btnLogin.classList.add('active');
-        btnRegister.classList.remove('active');
-        formLogin.classList.add('active');
-        formRegister.classList.remove('active');
-      } else {
-        indicator.style.transform = 'translateX(100%)';
-        btnRegister.classList.add('active');
-        btnLogin.classList.remove('active');
-        formRegister.classList.add('active');
-        formLogin.classList.remove('active');
-      }
-    }
-
-    function togglePass(inputId, btn) {
-      const input = document.getElementById(inputId);
-      const icon = btn.querySelector('i');
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.replace('bx-show', 'bx-hide');
-      } else {
-        input.type = 'password';
-        icon.classList.replace('bx-hide', 'bx-show');
-      }
-    }
-
-    function cargarEspecialidades() {
-      const nivel = document.getElementById('selectNivel').value;
-      const selectCarrera = document.getElementById('selectCarrera');
-      selectCarrera.innerHTML = '<option value="">Selecciona una especialidad...</option>';
-
-      if (nivel && especialidadesPorNivel[nivel]) {
-        especialidadesPorNivel[nivel].forEach(esp => {
-          const option = document.createElement('option');
-          option.value = esp;
-          option.textContent = esp;
-          selectCarrera.appendChild(option);
-        });
-      }
-    }
-
-    function mostrarConstancia(datos) {
-      const box = document.getElementById('constanciaBox');
-      const grid = document.getElementById('constanciaDatos');
-      box.style.display = 'block';
-      grid.innerHTML = `
-        <div class="constancia-item"><span>Código de Solicitud</span><strong>${datos.codigo}</strong></div>
-        <div class="constancia-item"><span>Estudiante</span><strong>${datos.estudiante}</strong></div>
-        <div class="constancia-item"><span>Nivel Formativo</span><strong>${datos.nivel}</strong></div>
-        <div class="constancia-item"><span>Especialidad</span><strong>${datos.carrera}</strong></div>
-        <div class="constancia-item"><span>Turno Elegido</span><strong>${datos.turno}</strong></div>
-        <div class="constancia-item"><span>Fecha de Registro</span><strong>${datos.fecha}</strong></div>
-      `;
-    }
-
-    async function cargarPortalEstudiante(usuarioData) {
-      usuarioActivo = usuarioData;
-
-      document.getElementById('authCard').style.display = 'none';
-      document.getElementById('portalCard').style.display = 'block';
-      document.getElementById('btnLogout').style.display = 'flex';
-
-      document.getElementById('welcomeStudent').textContent = `Bienvenido(a), ${usuarioData.nombres} ${usuarioData.apellidos}`;
-      document.getElementById('studentDniInfo').textContent = `DNI: ${usuarioData.dni} | Correo: ${usuarioData.correo}`;
-
-      try {
-        const matriculaRef = doc(db, 'matriculas', usuarioData.uid);
-        const matriculaSnap = await getDoc(matriculaRef);
-        if (matriculaSnap.exists()) {
-          mostrarConstancia(matriculaSnap.data());
-        } else {
-          document.getElementById('constanciaBox').style.display = 'none';
-        }
-      } catch (err) {
-        console.error('Error al cargar matrícula:', err);
-      }
-    }
-
-    function mostrarPantallaLogin() {
-      usuarioActivo = null;
-      document.getElementById('portalCard').style.display = 'none';
-      document.getElementById('btnLogout').style.display = 'none';
-      document.getElementById('constanciaBox').style.display = 'none';
-      document.getElementById('authCard').style.display = 'block';
-    }
-
-    function traducirErrorAuth(code) {
-      switch (code) {
-        case 'auth/weak-password':
-          return 'La contraseña es muy corta. Debe tener al menos 6 caracteres.';
-        case 'auth/email-already-in-use':
-          return 'Este correo electrónico ya está registrado. Intenta iniciar sesión.';
-        case 'auth/invalid-email':
-          return 'El formato del correo electrónico no es válido.';
-        case 'auth/invalid-credential':
-        case 'auth/user-not-found':
-        case 'auth/wrong-password':
-          return 'Datos incorrectos. Verifica tu DNI o correo y tu contraseña.';
-        case 'auth/too-many-requests':
-          return 'Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.';
-        default:
-          return `Ocurrió un error al procesar la solicitud (${code || 'desconocido'}). Inténtalo nuevamente.`;
-      }
-    }
-
-    document.getElementById('btnLogin').addEventListener('click', () => switchTab('login'));
-    document.getElementById('btnRegister').addEventListener('click', () => switchTab('register'));
-    document.getElementById('selectNivel').addEventListener('change', cargarEspecialidades);
-
-    document.querySelectorAll('.toggle-password').forEach(btn => {
-      btn.addEventListener('click', () => togglePass(btn.dataset.target, btn));
-    });
-
-    document.getElementById('forgotPassLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      alert('Por favor, comuníquese con secretaría académica para recuperar su contraseña.');
-    });
-
-    document.getElementById('regDni').addEventListener('input', (e) => {
-      e.target.value = e.target.value.replace(/[^0-9]/g, '');
-    });
-
-    document.getElementById('regTelefono').addEventListener('input', (e) => {
-      e.target.value = e.target.value.replace(/[^0-9]/g, '');
-    });
-
-    document.getElementById('btnLogout').addEventListener('click', async () => {
-      try {
-        await signOut(auth);
-        document.getElementById('formLogin').reset();
-        switchTab('login');
-      } catch (err) {
-        alert('No se pudo cerrar la sesión. Inténtalo de nuevo.');
-      }
-    });
-
-    document.getElementById('formRegister').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btnReg = document.getElementById('btnSubmitRegister');
-
-      const dni = document.getElementById('regDni').value.trim();
-      const nombres = document.getElementById('regNombres').value.trim();
-      const apellidos = document.getElementById('regApellidos').value.trim();
-      const correo = document.getElementById('regCorreo').value.trim().toLowerCase();
-      const telefono = document.getElementById('regTelefono').value.trim();
-      const password = document.getElementById('regPass').value;
-
-      if (dni.length !== 8) {
-        alert('Ingresa un número de DNI válido de 8 dígitos.');
-        return;
-      }
-
-      if (password.length < 6) {
-        alert('La contraseña debe tener al menos 6 caracteres.');
-        return;
-      }
-
-      btnReg.disabled = true;
-      btnReg.innerHTML = "<i class='bx bx-loader-alt bx-spin'></i> Creando cuenta...";
-
-      try {
-        const qDni = query(collection(db, 'usuarios'), where('dni', '==', dni));
-        const snapDni = await getDocs(qDni);
-        if (!snapDni.empty) {
-          alert(`¡El DNI ${dni} ya se encuentra registrado en el sistema!`);
-          return;
-        }
-
-        const cred = await createUserWithEmailAndPassword(auth, correo, password);
-        const nuevoUsuario = {
-          uid: cred.user.uid,
-          dni,
-          nombres,
-          apellidos,
-          correo,
-          telefono,
-          creadoEn: serverTimestamp()
-        };
-
-        await setDoc(doc(db, 'usuarios', cred.user.uid), nuevoUsuario);
-
-        alert(`¡Cuenta creada con éxito, ${nombres}! Ingresando al portal de automatrícula...`);
-        e.target.reset();
-        await cargarPortalEstudiante(nuevoUsuario);
-      } catch (err) {
-        alert(traducirErrorAuth(err.code));
-      } finally {
-        btnReg.disabled = false;
-        btnReg.innerHTML = "Registrarme ahora <i class='bx bx-check-circle'></i>";
-      }
-    });
-
-    document.getElementById('formLogin').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btnLog = document.getElementById('btnSubmitLogin');
-      const identificador = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-
-      btnLog.disabled = true;
-      btnLog.innerHTML = "<i class='bx bx-loader-alt bx-spin'></i> Verificando...";
-
-      try {
-        let correoLogin = identificador;
-
-        if (/^\d{8}$/.test(identificador)) {
-          const q = query(collection(db, 'usuarios'), where('dni', '==', identificador));
-          const querySnapshot = await getDocs(q);
-
-          if (querySnapshot.empty) {
-            alert('No existe una cuenta registrada con ese DNI.');
-            return;
-          }
-
-          const datosDoc = querySnapshot.docs[0].data();
-          correoLogin = datosDoc.correo;
-        }
-
-        const cred = await signInWithEmailAndPassword(auth, correoLogin, password);
-        const userDoc = await getDoc(doc(db, 'usuarios', cred.user.uid));
-
-        const usuarioData = userDoc.exists()
-          ? { uid: cred.user.uid, ...userDoc.data() }
-          : {
-              uid: cred.user.uid,
-              dni: identificador,
-              nombres: 'Estudiante',
-              apellidos: '',
-              correo: cred.user.email
-            };
-
-        await cargarPortalEstudiante(usuarioData);
-      } catch (err) {
-        alert(traducirErrorAuth(err.code));
-      } finally {
-        btnLog.disabled = false;
-        btnLog.innerHTML = "Ingresar al Portal <i class='bx bx-right-arrow-alt'></i>";
-      }
-    });
-
-    document.getElementById('formMatricula').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!usuarioActivo) return;
-
-      const btnConfirmar = document.getElementById('btnConfirmarMatricula');
-      btnConfirmar.disabled = true;
-      btnConfirmar.innerHTML = "<i class='bx bx-loader-alt bx-spin'></i> Guardando matrícula...";
-
-      const nivelSelect = document.getElementById('selectNivel');
-      const nivelTexto = nivelSelect.options[nivelSelect.selectedIndex].text;
-      const carrera = document.getElementById('selectCarrera').value;
-      const turno = document.getElementById('selectTurno').value;
-      const modalidad = document.getElementById('selectModalidad').value;
-
-      const nuevaMatricula = {
-        uid: usuarioActivo.uid,
-        codigo: 'MAT-2026-' + Math.floor(1000 + Math.random() * 9000),
-        dni: usuarioActivo.dni,
-        estudiante: `${usuarioActivo.nombres} ${usuarioActivo.apellidos}`.trim(),
-        correo: usuarioActivo.correo,
-        telefono: usuarioActivo.telefono || '',
-        nivel: nivelTexto,
-        carrera,
-        turno,
-        modalidad,
-        fecha: new Date().toLocaleDateString('es-PE'),
-        actualizadoEn: serverTimestamp()
-      };
-
-      try {
-        await setDoc(doc(db, 'matriculas', usuarioActivo.uid), nuevaMatricula);
-        mostrarConstancia(nuevaMatricula);
-        alert(`¡Matrícula registrada correctamente en la especialidad de ${carrera}!`);
-      } catch (err) {
-        alert('No se pudo guardar la matrícula en la base de datos. Revisa tu conexión e inténtalo de nuevo.');
-      } finally {
-        btnConfirmar.disabled = false;
-        btnConfirmar.innerHTML = "Confirmar Solicitud de Matrícula <i class='bx bx-check-shield'></i>";
-      }
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        try {
-          const userSnap = await getDoc(doc(db, 'usuarios', user.uid));
-          const usuarioData = userSnap.exists()
-            ? { uid: user.uid, ...userSnap.data() }
-            : {
-                uid: user.uid,
-                dni: '--------',
-                nombres: 'Estudiante',
-                apellidos: '',
-                correo: user.email || ''
-              };
-          await cargarPortalEstudiante(usuarioData);
-        } catch (err) {
-          console.error('Error al restaurar sesión:', err);
-          mostrarPantallaLogin();
-        }
-      } else {
-        mostrarPantallaLogin();
-      }
-    });
-  </script>
+  <footer>CETPRO Maynas - Iquitos, Loreto</footer>
+  <script src="matricula.js"></script>
 </body>
-</html>                                                                                                                                                                                                                                                                                                                                                                                                           
+</html>
