@@ -122,6 +122,14 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
+    .tarjeta-imagen {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 180, 0, 0.35);
+    }
+
     .tarjeta-cabecera {
       display: flex;
       align-items: center;
@@ -245,6 +253,15 @@
       padding-right: 28px;
     }
 
+    .modal-imagen {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(244, 180, 0, 0.35);
+    }
+
     .modal-titulo {
       margin: 4px 0 0;
       font-size: 1.2rem;
@@ -346,6 +363,7 @@
         </div>
       </div>
 
+      <img id="modal-imagen" class="modal-imagen" src="img/fachada-cetpro.jpeg" alt="Imagen de la carrera" />
       <p id="modal-descripcion" class="modal-descripcion"></p>
 
       <div class="modal-datos">
@@ -368,6 +386,7 @@
         numero: 1,
         siglas: "PT",
         nombre: "PLATAFORMAS Y SERVICIOS DE TI - 1",
+        imagen: "img/plataforma.jpeg",
         ciclo: "TECNICO",
         turnos: "MAÑANA - TARDE - NOCHE",
         duracion: "2 años (4 módulos)",
@@ -380,6 +399,7 @@
         numero: 2,
         siglas: "CG",
         nombre: "COCINA Y SERVICIOS GASTRONÓMICOS 2",
+        imagen: "img/cocina.jpeg",
         ciclo: "TECNICO",
         turnos: "MAÑANA - TARDE - NOCHE",
         duracion: "2 años (4 módulos)",
@@ -392,6 +412,7 @@
         numero: 3,
         siglas: "ES",
         nombre: "ESTILISMO",
+        imagen: "img/estilismo.jpeg",
         ciclo: "TECNICO",
         turnos: "MAÑANA Y NOCHE",
         duracion: "2 años (4 módulos)",
@@ -404,6 +425,7 @@
         numero: 4,
         siglas: "FP",
         nombre: "FABRICACIÓN DE PRENDAS DE VESTIR",
+        imagen: "img/confeccion.jpeg",
         ciclo: "TECNICO",
         turnos: "MAÑANA Y NOCHE",
         duracion: "2 años (4 módulos)",
@@ -416,6 +438,7 @@
         numero: 5,
         siglas: "SO",
         nombre: "SOLDADURA",
+        imagen: "img/soldadura.jpeg",
         ciclo: "TECNICO",
         turnos: "NOCHE",
         duracion: "2 años (4 módulos)",
@@ -428,6 +451,7 @@
         numero: 6,
         siglas: "MM",
         nombre: "MANTENIMIENTO DE MOTOS Y VEHICULOS AFINES",
+        imagen: "img/mecanica.jpeg",
         ciclo: "TECNICO",
         turnos: "MAÑANA Y NOCHE",
         duracion: "2 años (4 módulos)",
@@ -440,6 +464,7 @@
         numero: 7,
         siglas: "PI",
         nombre: "PANIFICACIÓN INDUSTRIAL - 3",
+        imagen: "img/panificacion.jpg",
         ciclo: "TECNICO",
         turnos: "MAÑANA Y NOCHE",
         duracion: "2 años (4 módulos)",
@@ -452,6 +477,7 @@
         numero: 8,
         siglas: "ME",
         nombre: "MANTENIMIENTO DE SERVICIOS ELECTRICOS",
+        imagen: "img/electicidad.jpeg",
         ciclo: "TECNICO",
         turnos: "NOCHE",
         duracion: "2 años (4 módulos)",
@@ -464,6 +490,7 @@
         numero: 9,
         siglas: "AC",
         nombre: "ASISTENCIA EN CONTABILIDAD",
+        imagen: "img/contabilidad.jpeg",
         ciclo: "AUXILIAR TECNICO",
         turnos: "MAÑANA Y NOCHE",
         duracion: "1 año (2 módulos)",
@@ -476,6 +503,7 @@
         numero: 10,
         siglas: "AA",
         nombre: "APOYO ADMINISTRATIVO",
+        imagen: "img/administracion.jpeg",
         ciclo: "AUXILIAR TECNICO",
         turnos: "MAÑANA - TARDE - NOCHE",
         duracion: "1 año (2 módulos)",
@@ -488,6 +516,7 @@
         numero: 11,
         siglas: "OA",
         nombre: "OPERACIONES DE ALMACENAMIENTO",
+        imagen: "img/almacenamiento.avif",
         ciclo: "AUXILIAR TECNICO",
         turnos: "Por confirmar",
         duracion: "1 año (2 módulos)",
@@ -500,6 +529,7 @@
         numero: 12,
         siglas: "CM",
         nombre: "CONFECCIÓN DE ARTICULOS DE CUERO Y MARROQUERÍA",
+        imagen: "img/marroqueria.jpeg",
         ciclo: "AUXILIAR TECNICO",
         turnos: "NOCHE",
         duracion: "1 año (2 módulos)",
@@ -512,6 +542,7 @@
         numero: 13,
         siglas: "SR",
         nombre: "SERVICIOS PARA RECEPCIÓN DE HOSTELERÍA",
+        imagen: "img/hosteleria.jpeg",
         ciclo: "AUXILIAR TECNICO",
         turnos: "NOCHE",
         duracion: "1 año (2 módulos)",
@@ -535,6 +566,15 @@
       document.getElementById("modal-modalidad").textContent = carrera.modalidad;
       document.getElementById("modal-certificacion").textContent = carrera.certificacion;
       document.getElementById("modal-requisitos").textContent = carrera.requisitos;
+      const modalImagen = document.getElementById("modal-imagen");
+      if (modalImagen) {
+        modalImagen.src = carrera.imagen;
+        modalImagen.alt = "Imagen de " + carrera.nombre;
+        modalImagen.onerror = function () {
+          this.onerror = null;
+          this.src = "img/fachada-cetpro.jpeg";
+        };
+      }
 
       const btnMatricula = document.getElementById("modal-btn-matricula");
       if (btnMatricula) {
@@ -560,6 +600,7 @@
       const tarjetas = carrerasData.map(function (c, index) {
         return (
           '<div class="tarjeta-item" role="button" tabindex="0" data-index="' + index + '" title="Haz clic para ver información de la carrera">' +
+            '<img class="tarjeta-imagen" src="' + c.imagen + '" alt="' + c.nombre + '" onerror="this.onerror=null;this.src=\'img/fachada-cetpro.jpeg\';">' +
             '<div class="tarjeta-cabecera">' +
               '<span class="avatar-siglas">' + c.siglas + '</span>' +
               '<div>' +

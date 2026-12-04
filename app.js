@@ -1,6 +1,24 @@
 const API_URL = "https://cetpro-maynas-api.onrender.com";
 let catalogoCarreras = [];
 
+// Catálogo de respaldo para que la oferta formativa siga visible
+// aunque el API esté iniciando, sin conexión o temporalmente fuera de servicio.
+const catalogoCarrerasRespaldo = [
+    { id_carrera: 1, nombre: "Plataformas y Servicios de TI - 1", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Soporte técnico a usuarios, instalación y configuración de redes, administración de sistemas y desarrollo de aplicaciones web.", requisitos: "Copia de DNI, certificado de estudios y ficha de matrícula.", perfil_egresado: "Brinda soporte técnico y administra sistemas informáticos.", turnos: [] },
+    { id_carrera: 2, nombre: "Cocina y Servicios Gastronómicos 2", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Preparación de platos regionales, nacionales e internacionales, manipulación higiénica de alimentos y atención en servicios gastronómicos.", requisitos: "Copia de DNI, certificado de estudios y carnet de sanidad.", perfil_egresado: "Prepara alimentos y atiende servicios gastronómicos.", turnos: [] },
+    { id_carrera: 3, nombre: "Estilismo", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Corte, colorimetría, peinados, cuidado capilar, estética personal y gestión de salón de belleza.", requisitos: "Copia de DNI, certificado de estudios y ficha de matrícula.", perfil_egresado: "Realiza tratamientos estéticos y gestiona servicios de belleza.", turnos: [] },
+    { id_carrera: 4, nombre: "Fabricación de Prendas de Vestir", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Patronaje, corte, ensamblaje y acabados de prendas de vestir con manejo de maquinaria textil industrial.", requisitos: "Copia de DNI, certificado de estudios y materiales básicos de costura.", perfil_egresado: "Diseña, corta y confecciona prendas con acabados industriales.", turnos: [] },
+    { id_carrera: 5, nombre: "Soldadura", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Unión y corte de metales mediante procesos de soldadura, lectura de planos y normas de seguridad industrial.", requisitos: "Copia de DNI, certificado de estudios y equipo de protección personal.", perfil_egresado: "Ejecuta trabajos de soldadura y metalmecánica con seguridad.", turnos: [] },
+    { id_carrera: 6, nombre: "Mantenimiento de Motos y Vehículos Afines", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Diagnóstico, mantenimiento preventivo y correctivo del motor, sistema eléctrico, suspensión y frenos.", requisitos: "Copia de DNI, certificado de estudios y declaración de seguro.", perfil_egresado: "Realiza mantenimiento integral de motocicletas y vehículos afines.", turnos: [] },
+    { id_carrera: 7, nombre: "Panificación Industrial - 3", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Elaboración de panes especiales, bollería, pastelería fina y control de calidad en procesos de panificación.", requisitos: "Copia de DNI, certificado de estudios y carnet de sanidad.", perfil_egresado: "Produce panadería y pastelería con estándares sanitarios.", turnos: [] },
+    { id_carrera: 8, nombre: "Mantenimiento de Servicios Eléctricos", ciclo: "TECNICO", duracion: "2 años (4 módulos)", descripcion: "Instalaciones eléctricas residenciales y comerciales, tableros, iluminación y mantenimiento preventivo.", requisitos: "Copia de DNI, certificado de estudios y herramientas básicas.", perfil_egresado: "Instala y mantiene sistemas eléctricos seguros.", turnos: [] },
+    { id_carrera: 9, nombre: "Asistencia en Contabilidad", ciclo: "AUXILIAR TECNICO", duracion: "1 año (2 módulos)", descripcion: "Registro de operaciones contables, documentación mercantil, planillas y apoyo administrativo-contable.", requisitos: "Copia de DNI, certificado de estudios y ficha de matrícula.", perfil_egresado: "Apoya procesos contables y documentarios.", turnos: [] },
+    { id_carrera: 10, nombre: "Apoyo Administrativo", ciclo: "AUXILIAR TECNICO", duracion: "1 año (2 módulos)", descripcion: "Gestión documentaria, atención al usuario, redacción administrativa y uso de herramientas ofimáticas.", requisitos: "Copia de DNI, certificado de estudios y ficha de matrícula.", perfil_egresado: "Realiza labores administrativas y de oficina.", turnos: [] },
+    { id_carrera: 11, nombre: "Operaciones de Almacenamiento", ciclo: "AUXILIAR TECNICO", duracion: "1 año (2 módulos)", descripcion: "Recepción, clasificación, inventario, despacho y control de existencias en almacenes y centros logísticos.", requisitos: "Copia de DNI, certificado de estudios y ficha de matrícula.", perfil_egresado: "Gestiona recepciones, inventarios y despachos.", turnos: [] },
+    { id_carrera: 12, nombre: "Confección de Artículos de Cuero y Marroquinería", ciclo: "AUXILIAR TECNICO", duracion: "1 año (2 módulos)", descripcion: "Diseño básico, corte, costura y acabado de carteras, billeteras, correas y productos de marroquinería.", requisitos: "Copia de DNI, certificado de estudios y materiales básicos.", perfil_egresado: "Elabora artículos de cuero y marroquinería con acabados de calidad.", turnos: [] },
+    { id_carrera: 13, nombre: "Servicios para Recepción de Hostelería", ciclo: "AUXILIAR TECNICO", duracion: "1 año (2 módulos)", descripcion: "Atención al huésped, reservas, check-in y check-out, protocolo de servicio y coordinación hotelera.", requisitos: "Copia de DNI, certificado de estudios y buena actitud de servicio.", perfil_egresado: "Atiende recepciones hoteleras y brinda información turística.", turnos: [] }
+];
+
 // Al cargar la página, detectar si estamos en index.html o matricula.html
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('contenedor-carreras')) {
@@ -31,10 +49,10 @@ function obtenerImagenCarrera(carrera) {
     if (texto.includes("cocina") || texto.includes("gastron")) return "img/cocina.jpeg";
     if (texto.includes("prenda") || texto.includes("vestir") || texto.includes("confecc") || texto.includes("textil") || texto.includes("costura")) return "img/confeccion.jpeg";
     if (texto.includes("contab")) return "img/contabilidad.jpeg";
-    if (texto.includes("electri")) return "img/electricidad.jpeg";
+    if (texto.includes("electri")) return "img/electicidad.jpeg";
     if (texto.includes("estil") || texto.includes("belleza")) return "img/estilismo.jpeg";
     if (texto.includes("hotel") || texto.includes("hostel")) return "img/hosteleria.jpeg";
-    if (texto.includes("marroq") || texto.includes("cuero")) return "img/marroquieria.jpeg";
+    if (texto.includes("marroq") || texto.includes("cuero")) return "img/marroqueria.jpeg";
     if (texto.includes("moto") || texto.includes("vehic") || texto.includes("mecani")) return "img/mecanica.jpeg";
     if (texto.includes("panif") || texto.includes("pastel") || texto.includes("panad")) return "img/panificacion.jpg";
     if (texto.includes("solda")) return "img/soldadura.jpeg";
@@ -90,40 +108,60 @@ function obtenerModalCarrera() {
 // =========================================================
 async function cargarCarrerasPublicas() {
     const contenedor = document.getElementById('contenedor-carreras');
-    try {
-        const res = await fetch(`${API_URL}/api/carreras`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        catalogoCarreras = await res.json();
+    if (!contenedor) return;
 
-        contenedor.innerHTML = catalogoCarreras.map(c => {
-            const rutaImagen = obtenerImagenCarrera(c);
-            return `
-                <div class="card">
-                    <img
-                        src="${rutaImagen}"
-                        alt="${c.nombre}"
-                        class="card-imagen"
-                        onerror="this.onerror=null; this.src='img/fachada-cetpro.jpeg';"
-                    >
-                    <div class="card-cuerpo">
-                        <span class="badge">${c.duracion}</span>
-                        <h3>${c.nombre}</h3>
-                        <p style="font-size: 0.95rem; color: var(--texto-secundario); margin-bottom: 0.6rem;">
-                            ${c.descripcion}
-                        </p>
-                    </div>
-                    <div class="card-pie">
-                        <button class="btn-azul" onclick="verDetalleCarrera(${c.id_carrera})">
-                            Ver Requisitos y Horarios
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join('');
+    contenedor.innerHTML = '<p style="text-align:center;">Cargando especialidades...</p>';
+
+    const controlador = new AbortController();
+    const temporizador = setTimeout(() => controlador.abort(), 8000);
+
+    try {
+        const res = await fetch(`${API_URL}/api/carreras`, { signal: controlador.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const carrerasApi = await res.json();
+        clearTimeout(temporizador);
+
+        if (Array.isArray(carrerasApi) && carrerasApi.length > 0) {
+            catalogoCarreras = catalogoCarrerasRespaldo.map(respaldo => {
+                const carreraApi = carrerasApi.find(c =>
+                    Number(c.id_carrera) === respaldo.id_carrera ||
+                    (c.nombre || '').toLowerCase().trim() === respaldo.nombre.toLowerCase().trim()
+                );
+                return carreraApi ? { ...respaldo, ...carreraApi } : respaldo;
+            });
+        } else {
+            catalogoCarreras = catalogoCarrerasRespaldo;
+        }
     } catch (error) {
         console.error('Error al cargar carreras:', error);
-        contenedor.innerHTML = '<p style="color: red;">Error al conectar con el servidor Python. Asegúrate de ejecutar app.py.</p>';
+        catalogoCarreras = catalogoCarrerasRespaldo;
     }
+
+    contenedor.innerHTML = catalogoCarreras.map(c => {
+        const rutaImagen = obtenerImagenCarrera(c);
+        return `
+            <div class="card">
+                <img
+                    src="${rutaImagen}"
+                    alt="${c.nombre}"
+                    class="card-imagen"
+                    onerror="this.onerror=null; this.src='img/fachada-cetpro.jpeg';"
+                >
+                <div class="card-cuerpo">
+                    <span class="badge">${c.duracion || 'Duración por confirmar'}</span>
+                    <h3>${c.nombre}</h3>
+                    <p style="font-size: 0.95rem; color: var(--texto-secundario); margin-bottom: 0.6rem;">
+                        ${c.descripcion || 'Consulta los detalles de esta especialidad.'}
+                    </p>
+                </div>
+                <div class="card-pie">
+                    <button class="btn-azul" onclick="verDetalleCarrera(${c.id_carrera})">
+                        Ver Requisitos y Horarios
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
 }
 
 function verDetalleCarrera(idCarrera) {
