@@ -9,9 +9,10 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
 
-# Habilita CORS para permitir peticiones desde el frontend (Netlify y entorno local)
+# Habilita CORS para los dominios publicados del frontend y el entorno local.
 CORS(app, origins=[
     "https://cetpro-maynas.netlify.app",
+    "https://cetpro-maynas-frontend.vercel.app",
     "http://localhost:5500",
     "http://127.0.0.1:5500"
 ])
