@@ -1,11 +1,226 @@
-<main class="contenedor-principal">
-  <div class="encabezado-seccion">
-    <div>
-      <h1>Oferta Formativa 2026</h1>
-      <p>Consulta las especialidades técnicas, duración, turnos y vacantes disponibles.</p>
-    </div>
-    <a href="matricula.html" class="btn-dorado">+ Matricularme</a>
-  </div>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oferta Formativa 2026 | CETPRO MAYNAS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #233c67;
+      color: #ffffff;
+    }
 
-  <div id="grid-carreras" class="grid-tarjetas"></div>
-</main>
+    .topbar {
+      background-color: #0b2249;
+      border-bottom: 3px solid #f4b400;
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .marca-cetpro {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .marca-cetpro img {
+      height: 46px;
+      width: auto;
+    }
+
+    .marca-texto strong {
+      display: block;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
+
+    .marca-texto span {
+      font-size: 0.8rem;
+      color: #f4b400;
+    }
+
+    .nav-enlaces {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-enlaces a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+
+    .btn-dorado {
+      background-color: #f4b400;
+      color: #0b2249 !important;
+      font-weight: bold;
+      padding: 10px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .contenedor-principal {
+      max-width: 1160px;
+      margin: 36px auto;
+      padding: 0 24px 48px;
+    }
+
+    .encabezado-seccion {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .encabezado-seccion h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      color: #ffffff;
+    }
+
+    .encabezado-seccion p {
+      margin: 0;
+      color: #d7e2f5;
+    }
+
+    .grid-tarjetas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .tarjeta-item {
+      background-color: #0b2249;
+      border-top: 4px solid #f4b400;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tarjeta-cabecera {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-siglas {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #f4b400;
+      color: #0b2249;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tarjeta-cabecera h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .etiqueta-rol {
+      font-size: 0.82rem;
+      color: #f4b400;
+    }
+
+    .tarjeta-detalle {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #dce6f7;
+      line-height: 1.45;
+    }
+
+    .tarjeta-pie {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .badge-turno {
+      background-color: #f4b400;
+      color: #0b2249;
+      font-weight: bold;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .enlace-accion {
+      color: #ffffff;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .footer-cetpro {
+      background-color: #0b2249;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.85rem;
+      color: #cbd7ec;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="marca-cetpro">
+      <img src="img/lg-maynas.png" alt="Logo CETPRO Maynas" />
+      <div class="marca-texto">
+        <strong>CETPRO MAYNAS</strong>
+        <span>Iquitos - Loreto | Formación Técnica</span>
+      </div>
+    </a>
+
+    <nav class="nav-enlaces" aria-label="Navegación principal">
+      <a href="index.html">Inicio</a>
+      <a href="carreras.html">Carreras</a>
+      <a href="docentes.html">Docentes</a>
+      <a href="panel-personal.html">Personal</a>
+      <a href="matricula.html" class="btn-dorado">Automatriculación en Línea</a>
+    </nav>
+  </header>
+
+  <main class="contenedor-principal">
+    <div class="encabezado-seccion">
+      <div>
+        <h1>Oferta Formativa 2026</h1>
+        <p>Consulta las especialidades técnicas, duración, turnos y vacantes disponibles.</p>
+      </div>
+      <a href="matricula.html" class="btn-dorado">+ Matricularme</a>
+    </div>
+
+    <div id="grid-carreras" class="grid-tarjetas"></div>
+  </main>
+
+  <footer class="footer-cetpro">
+    <strong>CETPRO Maynas - Iquitos, Loreto</strong><br />
+    Horario de atención administrativa: Lunes a Viernes de 8:00 a.m. a 1:00 p.m. y de 3:00 p.m. a 7:00 p.m.<br />
+    © 2026 CETPRO Maynas - Plataforma Web y Sistema de Automatriculación
+  </footer>
+
+  <script src="carreras.js"></script>
+</body>
+</html>
