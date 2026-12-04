@@ -429,11 +429,10 @@ body {
 }
 
 .brand-logo {
-    width: 48px;
-    height: 48px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 2px solid var(--dorado);
+    width: auto;
+    height: 78px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
 }
 
 .brand span {
@@ -538,6 +537,75 @@ body {
     color: #CBD5E1;
     font-size: 0.92rem;
     margin-bottom: 0.75rem;
+}
+
+.docente-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.docente-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--azul-medio);
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.docente-avatar.coordinador {
+    background: var(--dorado);
+    color: var(--azul-oscuro);
+}
+
+.tarjeta-docente h3 {
+    font-size: 0.98rem;
+    margin: 0 0 2px;
+    line-height: 1.25;
+}
+
+.docente-cargo {
+    font-size: 0.78rem;
+    color: #93c5fd;
+    font-weight: 700;
+}
+
+.docente-cargo.coordinador {
+    color: var(--dorado);
+}
+
+.busqueda-docentes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(320px, 100%);
+    background: var(--blanco);
+    color: var(--azul-oscuro);
+    border: 2px solid rgba(244, 180, 0, 0.8);
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+}
+
+.busqueda-docentes input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--texto-principal);
+}
+
+.sin-resultados {
+    grid-column: 1 / -1;
+    text-align: center;
+    background: rgba(10, 37, 88, 0.92);
+    border-radius: 10px;
+    padding: 2rem;
 }
 
 .badge-turno {

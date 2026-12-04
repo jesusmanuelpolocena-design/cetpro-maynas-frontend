@@ -1,11 +1,6 @@
-const btnAbrir = document.getElementById("btnAbrirModalDocente");
-const btnCerrar = document.getElementById("btnCerrarModalDocente");
-const btnCancelar = document.getElementById("btnCancelarDocente");
-const modal = document.getElementById("modalDocente");
-const form = document.getElementById("formDocente");
 const lista = document.getElementById("listaDocentes");
-
-const CLAVE_STORAGE = "cetpro_maynas_docentes_v1";
+const buscar = document.getElementById("buscarDocente");
+const resumen = document.getElementById("resumenDocentes");
 
 const DOCENTES_INICIALES = [
   { nombre: "RENGIFO PINEDO MARIESTHELL", cargo: "Coordinadora", especialidad: "Coordinación Académica"},
@@ -40,22 +35,7 @@ const DOCENTES_INICIALES = [
   { nombre: "VILCHEZ ESCOBEDO ENRIQUE ROBERTO", cargo: "Docente", especialidad: "Formación Técnica"}
 ];
 
-// Carga desde localStorage o inicializa con la lista oficial
-let docentes = JSON.parse(localStorage.getItem(CLAVE_STORAGE));
-if (!Array.isArray(docentes) || docentes.length === 0) {
-  docentes = [...DOCENTES_INICIALES];
-  localStorage.setItem(CLAVE_STORAGE, JSON.stringify(docentes));
-}
-
-function abrirModal() {
-  modal.classList.remove("oculto");
-  document.getElementById("nombreDocente").focus();
-}
-
-function cerrarModal() {
-  modal.classList.add("oculto");
-  form.reset();
-}
+const docentes = [...DOCENTES_INICIALES];
 
 function escaparTexto(texto) {
   const div = document.createElement("div");
@@ -71,76 +51,45 @@ function obtenerIniciales(nombreCompleto) {
 
 function renderizarDocentes() {
   lista.innerHTML = "";
+  const termino = buscar ? buscar.value.trim().toLowerCase() : "";
+  const filtrados = docentes.filter((docente) => {
+    const texto = `${docente.nombre} ${docente.cargo} ${docente.especialidad}`.toLowerCase();
+    return texto.includes(termino);
+  });
 
-  docentes.forEach((docente, index) => {
+  filtrados.forEach((docente) => {
     const esCoordinadora = docente.cargo && docente.cargo.toLowerCase().includes("coord");
     const card = document.createElement("article");
     card.className = "tarjeta-docente";
     card.innerHTML = `
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <div style="width:42px; height:42px; border-radius:50%; background:${esCoordinadora ? "#f5b400" : "#1e40af"}; color:${esCoordinadora ? "#072963" : "#ffffff"}; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0;">
+      <div class="docente-cabecera">
+        <div class="docente-avatar ${esCoordinadora ? "coordinador" : ""}">
           ${obtenerIniciales(docente.nombre)}
         </div>
         <div>
-          <h3 style="font-size:0.98rem; margin:0;">${escaparTexto(docente.nombre)}</h3>
-          <span style="font-size:0.78rem; color:${esCoordinadora ? "#f5b400" : "#93c5fd"}; font-weight:600;">
+          <h3>${escaparTexto(docente.nombre)}</h3>
+          <span class="docente-cargo ${esCoordinadora ? "coordinador" : ""}">
             ${escaparTexto(docente.cargo || "Docente")}
           </span>
         </div>
       </div>
-      <p style="margin-bottom:10px;">${escaparTexto(docente.especialidad)}</p>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="badge-turno">Turno ${escaparTexto(docente.turno)}</span>
-        <button type="button" onclick="eliminarDocente(${index})" style="background:transparent; border:none; color:#fca5a5; cursor:pointer; font-size:0.82rem;">
-          Eliminar
-        </button>
-      </div>
+      <p>${escaparTexto(docente.especialidad)}</p>
+      ${docente.turno ? `<span class="badge-turno">Turno ${escaparTexto(docente.turno)}</span>` : ""}
     `;
     lista.appendChild(card);
   });
+
+  if (filtrados.length === 0) {
+    lista.innerHTML = '<p class="sin-resultados">No se encontraron docentes con esa búsqueda.</p>';
+  }
+
+  if (resumen) {
+    resumen.textContent = termino
+      ? `${filtrados.length} docente${filtrados.length === 1 ? "" : "s"} encontrado${filtrados.length === 1 ? "" : "s"}`
+      : `${docentes.length} integrantes conforman la plana docente y administrativa.`;
+  }
 }
 
-window.eliminarDocente = function (index) {
-  if (confirm(`¿Deseas quitar a ${docentes[index].nombre} de la lista?`)) {
-    docentes.splice(index, 1);
-    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(docentes));
-    renderizarDocentes();
-  }
-};
-
-btnAbrir.addEventListener("click", abrirModal);
-btnCerrar.addEventListener("click", cerrarModal);
-btnCancelar.addEventListener("click", cerrarModal);
-
-modal.addEventListener("click", (e) => {
-  if (e.target === modal) cerrarModal();
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !modal.classList.contains("oculto")) {
-    cerrarModal();
-  }
-});
-
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-
-  const nombre = document.getElementById("nombreDocente").value.trim().toUpperCase();
-  const especialidad = document.getElementById("especialidadDocente").value.trim();
-  const turno = document.getElementById("turnoDocente").value;
-
-  if (!nombre || !especialidad) return;
-
-  docentes.push({
-    nombre,
-    cargo: "Docente",
-    especialidad,
-    turno
-  });
-
-  localStorage.setItem(CLAVE_STORAGE, JSON.stringify(docentes));
-  renderizarDocentes();
-  cerrarModal();
-});
+if (buscar) buscar.addEventListener("input", renderizarDocentes);
 
 renderizarDocentes();
