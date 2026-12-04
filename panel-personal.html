@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso Personal | CETPRO MAYNAS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="topbar-contenido">
+      <a href="index.html" class="marca-cetpro">
+        <img src="img/fachada-cetpro.jpeg" alt="CETPRO Maynas" class="logo-cetpro" />
+        <div class="marca-texto">
+          <strong>CETPRO MAYNAS</strong>
+          <span>Panel de Personal Autorizado</span>
+        </div>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="docentes.html">Docentes</a></li>
+          <li><a href="matricula.html" class="btn-dorado">Automatrícula</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <!-- Vista de inicio de sesión -->
+    <section id="vistaLogin" class="card login-card">
+      <h2 class="titulo-seccion">Ingreso de Personal</h2>
+      <p class="subtitulo-seccion">Ingresa tus credenciales para ver los alumnos registrados.</p>
+
+      <form id="formLoginPersonal">
+        <div class="form-grupo">
+          <label for="usuarioPersonal">Usuario</label>
+          <input type="text" id="usuarioPersonal" required placeholder="Ej. coord.maynas" />
+        </div>
+
+        <div class="form-grupo">
+          <label for="clavePersonal">Contraseña</label>
+          <input type="password" id="clavePersonal" required placeholder="Ingresa tu contraseña" />
+        </div>
+
+        <p id="errorLogin" class="mensaje-error" hidden></p>
+        <button type="submit" class="btn-dorado">Iniciar sesión</button>
+      </form>
+    </section>
+
+    <!-- Vista protegida: alumnos registrados -->
+    <section id="vistaAlumnos" hidden>
+      <div class="encabezado-seccion">
+        <div>
+          <h2 class="titulo-seccion">Alumnos Registrados</h2>
+          <p id="bienvenidaPersonal" class="subtitulo-seccion"></p>
+        </div>
+        <button type="button" id="btnCerrarSesion" class="btn-azul">Cerrar sesión</button>
+      </div>
+
+      <div class="form-grupo">
+        <label for="buscarAlumno">Buscar alumno</label>
+        <input type="text" id="buscarAlumno" placeholder="Filtra por nombre, DNI o carrera..." />
+      </div>
+
+      <table class="tabla-seguimiento">
+        <thead>
+          <tr>
+            <th>DNI</th>
+            <th>Apellidos y Nombres</th>
+            <th>Carrera / Programa</th>
+            <th>Turno</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTablaAlumnos"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="panel-personal.js"></script>
+</body>
+</html>

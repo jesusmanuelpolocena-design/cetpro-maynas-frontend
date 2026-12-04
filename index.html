@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CETPRO Maynas | Educación Técnico-Productiva</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Corrección de contraste y legibilidad para las secciones con fondo oscuro */
+    #institucion {
+      background-color: #072963;
+      color: #ffffff;
+      padding: 4rem 1rem;
+    }
+
+    #carreras {
+      padding: 4rem 1rem;
+    }
+
+    #institucion .titulo-seccion,
+    #carreras .titulo-seccion {
+      color: #f5b400 !important;
+      font-weight: 700;
+    }
+
+    #institucion .subtitulo-seccion,
+    #institucion p,
+    #carreras .subtitulo-seccion {
+      color: #f1f5f9 !important;
+    }
+
+    #institucion .tarjeta-info {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+    }
+
+    #institucion .tarjeta-info h3 {
+      color: #f5b400;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Encabezado y navegación -->
+  <header class="topbar">
+    <div class="contenedor topbar-contenido">
+      <a href="#inicio" class="marca-cetpro">
+        <img src="img/lg-maynas.png" alt="Logo CETPRO Maynas" class="logo-cetpro">
+        <div class="marca-texto">
+          <strong>CETPRO MAYNAS</strong>
+          <span>Iquitos - Loreto | Formación Técnica</span>
+        </div>
+      </a>
+
+      <nav class="nav-enlaces" aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#institucion">Institución</a>
+        <a href="#carreras">Carreras</a>
+        <a href="docentes.html">Docentes</a>
+        <a href="#contacto">Contacto</a>
+        <a href="panel-personal.html">Personal</a>
+        <a href="matricula.html" class="btn-nav-matricula">Automatrícula en Línea</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner principal (Hero) -->
+  <section id="inicio" class="hero">
+    <div class="contenedor hero-contenido">
+      <div class="hero-texto">
+        <h1>Impulsa tu futuro con carreras técnicas de alta demanda</h1>
+        <p>
+          El Centro de Educación Técnico-Productiva (CETPRO) Maynas te brinda formación práctica,
+          certificaciones modulares y rápida inserción laboral en la región Loreto.
+        </p>
+        <a href="matricula.html" class="btn-matricula">Solicitar Matrícula 2026-II</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nuestra Institución -->
+  <section id="institucion" class="seccion">
+    <div class="contenedor">
+      <h2 class="titulo-seccion">Nuestra Institución</h2>
+      <p class="subtitulo-seccion">Comprometidos con el desarrollo productivo y emprendedor de Maynas.</p>
+
+      <div class="grid-institucion">
+        <article class="tarjeta-info">
+          <h3>Misión</h3>
+          <p>
+            Brindar educación técnico-productiva de calidad, desarrollando competencias laborales
+            y capacidades emprendedoras en jóvenes y adultos de Iquitos.
+          </p>
+        </article>
+
+        <article class="tarjeta-info">
+          <h3>Visión</h3>
+          <p>
+            Ser una institución líder en formación técnica en Loreto, reconocida por su innovación
+            tecnológica, equipamiento moderno y vinculación con el sector productivo.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Oferta Formativa -->
+  <section id="carreras" class="seccion">
+    <div class="contenedor">
+      <h2 class="titulo-seccion">Oferta Formativa 2026</h2>
+      <p class="subtitulo-seccion">Selecciona una especialidad para conocer su duración, turnos, vacantes y requisitos.</p>
+
+      <div id="contenedor-carreras" class="grid-carreras"></div>
+    </div>
+  </section>
+
+  <!-- Pie de página / Contacto -->
+  <footer id="contacto" class="footer">
+    <div class="contenedor footer-contenido">
+      <strong>CETPRO Maynas - Iquitos, Loreto</strong>
+      <p>Horario de atención administrativa: Lunes a Viernes de 8:00 a.m. a 1:00 p.m. y de 3:00 p.m. a 7:00 p.m.</p>
+      <small>© 2026 CETPRO Maynas - Plataforma Web y Sistema de Automatrícula</small>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

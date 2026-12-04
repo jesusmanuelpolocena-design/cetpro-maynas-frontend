@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plana Docente | CETPRO MAYNAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="docentes-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="img/fachada cetpro.jpeg" alt="CETPRO Maynas" class="brand-logo" />
+        <div>
+          <strong>CETPRO MAYNAS</strong>
+          <span>Iquitos - Loreto | Formación Técnica</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="docentes.html">Docentes</a>
+        <a href="matricula.html" class="btn-gold">Automatrícula en Línea</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor-docentes">
+    <section class="encabezado-seccion">
+      <div>
+        <h1>Plana Docente</h1>
+        <p>Registra y administra los docentes por carrera técnica y turno.</p>
+      </div>
+      <button id="btnAbrirModalDocente" type="button" class="btn-gold">
+        <i class="bx bx-user-plus"></i> Agregar Docente
+      </button>
+    </section>
+
+    <section id="listaDocentes" class="grid-docentes"></section>
+  </main>
+
+  <!-- Ventana modal -->
+  <div id="modalDocente" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="tituloModalDocente">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="tituloModalDocente">Nuevo Docente</h2>
+        <button id="btnCerrarModalDocente" type="button" class="btn-cerrar" aria-label="Cerrar ventana">
+          <i class="bx bx-x"></i>
+        </button>
+      </div>
+
+      <form id="formDocente">
+        <div class="campo">
+          <label for="nombreDocente">Nombre completo</label>
+          <input type="text" id="nombreDocente" required placeholder="Ej. Mg. Carlos Pérez" />
+        </div>
+
+        <div class="campo">
+          <label for="especialidadDocente">Especialidad / Carrera</label>
+          <input type="text" id="especialidadDocente" required placeholder="Ej. Plataformas y Servicios TI" />
+        </div>
+
+        <div class="campo">
+          <label for="turnoDocente">Turno</label>
+          <select id="turnoDocente">
+            <option value="Mañana">Mañana</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Noche">Noche</option>
+          </select>
+        </div>
+
+        <div class="modal-acciones">
+          <button type="button" id="btnCancelarDocente" class="btn-secundario">Cancelar</button>
+          <button type="submit" class="btn-gold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="docentes.js"></script>
+</body>
+</html>

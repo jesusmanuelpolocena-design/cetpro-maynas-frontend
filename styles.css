@@ -1,0 +1,653 @@
+:root {
+    --azul-oscuro: #0A2558;
+    --azul-medio: #143D8D;
+    --dorado: #F4B400;
+    --dorado-hover: #D99B00;
+    --fondo-claro: #F4F7FB;
+    --blanco: #FFFFFF;
+    --texto-principal: #1E293B;
+    --texto-secundario: #475569;
+    --exito: #16A34A;
+    --alerta: #D97706;
+    --error: #DC2626;
+
+    /* EDITAR LOGO AQUÍ: alto del logo (ej. 96px, 108px, 120px) */
+    --tamano-logo: 108px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    /* IMAGEN DE FONDO CONFIGURADA CON CAPA OSCURA INSTITUCIONAL */
+    background-image: 
+        linear-gradient(rgba(10, 37, 88, 0.85), rgba(10, 37, 88, 0.85)), 
+        url("fondo.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    
+    color: var(--texto-principal);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* Animaciones del logo al abrir y en reposo */
+@keyframes entradaLogo {
+    0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.86);
+    }
+    70% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.03);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes flotarLogo {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+/* Barra de navegación y Logo editable */
+.navbar,
+.topbar {
+    background-color: var(--azul-oscuro);
+    color: var(--blanco);
+    padding: 0.9rem 5%;
+    min-height: 126px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 4px solid var(--dorado);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.topbar-contenido {
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.marca-cetpro,
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: var(--blanco);
+}
+
+.marca-cetpro .logo-cetpro,
+.logo-cetpro {
+    height: var(--tamano-logo) !important;
+    width: auto !important;
+    max-width: 150px !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    object-fit: contain !important;
+    background-color: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+    display: block;
+    flex-shrink: 0;
+    animation:
+        entradaLogo 0.85s cubic-bezier(0.22, 1, 0.36, 1) both,
+        flotarLogo 3.4s ease-in-out 0.9s infinite;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.marca-cetpro:hover .logo-cetpro,
+.logo-area:hover .logo-cetpro {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 12px rgba(244, 180, 0, 0.55));
+}
+
+.logo-area h1,
+.marca-texto strong {
+    font-size: 1.45rem;
+    letter-spacing: 0.5px;
+    display: block;
+}
+
+.logo-area span,
+.marca-texto span {
+    font-size: 0.85rem;
+    color: var(--dorado);
+    display: block;
+}
+
+.nav-links,
+.nav-enlaces {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.nav-links a,
+.nav-enlaces a {
+    color: var(--blanco);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover,
+.nav-enlaces a:hover {
+    color: var(--dorado);
+}
+
+.btn-dorado,
+.btn-nav-matricula,
+.btn-matricula {
+    background-color: var(--dorado);
+    color: var(--azul-oscuro) !important;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 700 !important;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-block;
+}
+
+.btn-dorado:hover,
+.btn-nav-matricula:hover,
+.btn-matricula:hover {
+    background-color: var(--dorado-hover);
+}
+
+.btn-azul {
+    background-color: var(--azul-medio);
+    color: var(--blanco);
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-azul:hover {
+    background-color: var(--azul-oscuro);
+}
+
+/* Hero Banner y Fachada de fondo */
+.hero {
+    position: relative;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(7, 30, 78, 0.90) 0%,
+            rgba(10, 44, 110, 0.80) 55%,
+            rgba(10, 44, 110, 0.58) 100%
+        ),
+        url("img/fachada-cetpro.jpeg") center / cover no-repeat;
+    color: var(--blanco);
+    padding: 3.5rem 5%;
+}
+
+.hero-contenido {
+    max-width: 1150px;
+    margin: 0 auto;
+    display: block;
+}
+
+.hero-texto {
+    max-width: 760px;
+}
+
+.hero h1,
+.hero h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    line-height: 1.25;
+}
+
+.hero p {
+    margin-bottom: 1.8rem;
+    font-size: 1.05rem;
+    color: #E2E8F0;
+}
+
+.fachada-cetpro {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 3px solid var(--dorado);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    display: block;
+}
+
+/* Secciones y Tarjetas */
+.contenedor {
+    max-width: 1150px;
+    margin: 3rem auto;
+    padding: 0 5%;
+}
+
+.titulo-seccion {
+    color: var(--azul-oscuro);
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    border-left: 5px solid var(--dorado);
+    padding-left: 12px;
+}
+
+.subtitulo-seccion {
+    color: var(--texto-secundario);
+    margin-bottom: 2rem;
+}
+
+.grid-carreras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.card {
+    background: var(--blanco);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-top: 4px solid var(--azul-medio);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card h3 {
+    color: var(--azul-oscuro);
+    margin-bottom: 0.8rem;
+}
+
+.badge {
+    display: inline-block;
+    background: #E0F2FE;
+    color: var(--azul-oscuro);
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* Modal de Detalle de Carrera (RF-03) */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    z-index: 200;
+}
+
+.modal.activo,
+.modal.mostrar {
+    display: flex;
+}
+
+.modal-contenido {
+    background: var(--blanco);
+    max-width: 600px;
+    width: 100%;
+    border-radius: 10px;
+    padding: 2rem;
+    position: relative;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.cerrar-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--texto-secundario);
+    background: none;
+    border: none;
+}
+
+/* Formularios de Automatrícula (Módulo B) */
+.panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        min-height: auto;
+    }
+
+    .topbar-contenido {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .panel-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-links,
+    .nav-enlaces {
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+}
+
+.form-grupo {
+    margin-bottom: 1rem;
+}
+
+.form-grupo label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: var(--azul-oscuro);
+}
+
+.form-grupo input,
+.form-grupo select {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.tabla-seguimiento {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--blanco);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.tabla-seguimiento th,
+.tabla-seguimiento td {
+    padding: 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.tabla-seguimiento th {
+    background: var(--azul-oscuro);
+    color: var(--blanco);
+}
+
+/* ===== PLANA DOCENTE Y VENTANA MODAL DE REGISTRO ===== */
+.docentes-page {
+    color: var(--blanco);
+}
+
+.topbar-inner,
+.contenedor-docentes {
+    max-width: 1150px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--dorado);
+}
+
+.brand span {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--dorado);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.nav-links a {
+    color: var(--blanco);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.nav-links a:hover {
+    color: var(--dorado);
+}
+
+.contenedor-docentes {
+    padding: 2.5rem 5% 3rem;
+}
+
+.encabezado-seccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+
+.encabezado-seccion h1 {
+    color: var(--blanco);
+    font-size: 1.9rem;
+}
+
+.encabezado-seccion p {
+    color: #E2E8F0;
+    margin-top: 0.25rem;
+}
+
+.btn-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--dorado);
+    color: var(--azul-oscuro);
+    font-weight: 700;
+    border: none;
+    border-radius: 6px;
+    padding: 0.65rem 1.2rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.btn-gold:hover {
+    background-color: var(--dorado-hover);
+}
+
+.btn-secundario {
+    background-color: transparent;
+    color: #E2E8F0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    padding: 0.6rem 1.1rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-secundario:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.grid-docentes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.25rem;
+}
+
+.tarjeta-docente {
+    background-color: rgba(10, 37, 88, 0.92);
+    border: 1px solid rgba(244, 180, 0, 0.35);
+    border-top: 4px solid var(--dorado);
+    border-radius: 10px;
+    padding: 1.2rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.tarjeta-docente h3 {
+    color: var(--blanco);
+    margin-bottom: 0.35rem;
+}
+
+.tarjeta-docente p {
+    color: #CBD5E1;
+    font-size: 0.92rem;
+    margin-bottom: 0.75rem;
+}
+
+.badge-turno {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--azul-oscuro);
+    background-color: var(--dorado);
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(4, 16, 40, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 1000;
+}
+
+.modal-backdrop.oculto {
+    display: none;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 440px;
+    background-color: var(--azul-oscuro);
+    border: 1px solid rgba(244, 180, 0, 0.45);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+}
+
+.modal-header h2 {
+    color: var(--blanco);
+    font-size: 1.3rem;
+}
+
+.btn-cerrar {
+    background: transparent;
+    border: none;
+    color: var(--blanco);
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.campo {
+    margin-bottom: 1rem;
+}
+
+.campo label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: #E2E8F0;
+}
+
+.campo input,
+.campo select {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid #CBD5E1;
+    background-color: var(--blanco);
+    color: var(--texto-principal);
+    font-size: 0.95rem;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+/* ===== PANEL DE PERSONAL AUTORIZADO Y ALUMNOS REGISTRADOS ===== */
+.login-card {
+    max-width: 440px;
+    margin: 1rem auto;
+}
+
+.mensaje-error {
+    color: var(--error);
+    font-weight: 600;
+    margin-bottom: 0.9rem;
+}
+
+#vistaAlumnos .encabezado-seccion h2,
+#vistaAlumnos .encabezado-seccion p,
+#vistaAlumnos .form-grupo label {
+    color: var(--blanco);
+}
+
+footer {
+    background: var(--azul-oscuro);
+    color: var(--blanco);
+    text-align: center;
+    padding: 2rem 5%;
+    margin-top: 4rem;
+}
