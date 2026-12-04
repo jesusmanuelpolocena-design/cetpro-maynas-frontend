@@ -113,6 +113,13 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tarjeta-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
     .tarjeta-cabecera {
@@ -158,6 +165,8 @@
       align-items: center;
       padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .badge-turno {
@@ -169,10 +178,120 @@
       border-radius: 6px;
     }
 
+    .btn-ver-info {
+      background-color: transparent;
+      color: #f4b400;
+      border: 1px solid #f4b400;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-ver-info:hover {
+      background-color: #f4b400;
+      color: #0b2249;
+    }
+
     .enlace-accion {
       color: #ffffff;
       font-size: 0.88rem;
       text-decoration: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 15, 34, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-overlay.activo {
+      display: flex;
+    }
+
+    .modal-caja {
+      background-color: #0b2249;
+      border-top: 4px solid #f4b400;
+      border-radius: 12px;
+      max-width: 580px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      position: relative;
+      color: #ffffff;
+    }
+
+    .modal-cerrar {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-cerrar:hover {
+      color: #f4b400;
+    }
+
+    .modal-cabecera {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding-right: 28px;
+    }
+
+    .modal-titulo {
+      margin: 4px 0 0;
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .modal-descripcion {
+      margin: 0 0 16px;
+      color: #dce6f7;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .modal-datos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      background-color: rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .modal-datos p {
+      margin: 0;
+      color: #e8eef9;
+      line-height: 1.4;
+    }
+
+    .modal-datos strong {
+      color: #f4b400;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .modal-acciones {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .footer-cetpro {
@@ -207,7 +326,7 @@
     <div class="encabezado-seccion">
       <div>
         <h1>Oferta Formativa 2026</h1>
-        <p>Consulta las especialidades técnicas, duración, turnos y vacantes disponibles.</p>
+        <p>Consulta las especialidades técnicas, duración, turnos y vacantes disponibles. Selecciona una carrera para ver su información.</p>
       </div>
       <a href="matricula.html" class="btn-dorado">+ Matricularme</a>
     </div>
@@ -221,6 +340,23 @@
     © 2026 CETPRO Maynas - Plataforma Web y Sistema de Automatriculación
   </footer>
 
-  <script src="carreras.js"></script>
-</body>
-</html>
+  <div id="modal-carrera" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-caja">
+      <button type="button" id="modal-cerrar" class="modal-cerrar" aria-label="Cerrar ventana">&times;</button>
+
+      <div class="modal-cabecera">
+        <span id="modal-siglas" class="avatar-siglas">PT</span>
+        <div>
+          <span id="modal-ciclo" class="etiqueta-rol">CICLO: TECNICO</span>
+          <h2 id="modal-titulo" class="modal-titulo">Nombre de la carrera</h2>
+        </div>
+      </div>
+
+      <p id="modal-descripcion" class="modal-descripcion"></p>
+
+      <div class="modal-datos">
+        <p><strong>Turnos:</strong><span id="modal-turnos"></span></p>
+        <p><strong>Duración:</strong><span id="modal-duracion"></span></p>
+        <p><strong>Modalidad:</strong><span id="modal-modalidad"></span></p>
+        <p><strong>Certificación:</strong><span id="modal-certificacion"></span></p>
+        <p style="grid
