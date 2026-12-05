@@ -550,6 +550,18 @@ body {
     font-size: 0.85rem;
 }
 
+.director-docentes {
+    margin-bottom: 0.5rem;
+}
+
+.director-docentes .grid-docentes {
+    grid-template-columns: minmax(270px, 360px);
+}
+
+.integrantes-sin-turno {
+    margin-top: 0.25rem;
+}
+
 .tarjeta-docente {
     background-color: rgba(10, 37, 88, 0.92);
     border: 1px solid rgba(244, 180, 0, 0.35);

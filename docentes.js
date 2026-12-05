@@ -63,16 +63,47 @@ function renderizarDocentes() {
     return texto.includes(termino);
   });
 
+  const director = filtrados.find((docente) =>
+    docente.especialidad.toLowerCase() === "director"
+  );
+
+  if (director) {
+    const seccion = document.createElement("section");
+    seccion.className = "grupo-docentes director-docentes";
+    seccion.innerHTML = `
+      <div class="grid-docentes"></div>
+    `;
+
+    const grid = seccion.querySelector(".grid-docentes");
+    const card = document.createElement("article");
+    card.className = "tarjeta-docente";
+    card.innerHTML = `
+      <div class="docente-cabecera">
+        <div class="docente-avatar coordinador">
+          ${obtenerIniciales(director.nombre)}
+        </div>
+        <div>
+          <h3>${escaparTexto(director.nombre)}</h3>
+          <span class="docente-cargo coordinador">
+            ${escaparTexto(director.cargo || "Jerárquico")}
+          </span>
+        </div>
+      </div>
+      <p>${escaparTexto(director.especialidad)}</p>
+    `;
+    grid.appendChild(card);
+    lista.appendChild(seccion);
+  }
+
   const grupos = [
     { nombre: "Turno Mañana", clave: "Mañana" },
     { nombre: "Turno Tarde", clave: "Tarde" },
-    { nombre: "Turno Noche", clave: "Noche" },
-    { nombre: "Sin turno asignado", clave: null }
+    { nombre: "Turno Noche", clave: "Noche" }
   ];
 
   grupos.forEach((grupo) => {
     const integrantes = filtrados.filter((docente) =>
-      grupo.clave ? docente.turno === grupo.clave : !docente.turno
+      docente.turno === grupo.clave && docente.especialidad.toLowerCase() !== "director"
     );
 
     if (integrantes.length === 0) return;
@@ -113,6 +144,40 @@ function renderizarDocentes() {
 
     lista.appendChild(seccion);
   });
+
+  const integrantesSinTurno = filtrados.filter((docente) =>
+    !docente.turno && docente.especialidad.toLowerCase() !== "director"
+  );
+
+  if (integrantesSinTurno.length > 0) {
+    const seccion = document.createElement("section");
+    seccion.className = "grupo-docentes integrantes-sin-turno";
+    seccion.innerHTML = '<div class="grid-docentes"></div>';
+    const grid = seccion.querySelector(".grid-docentes");
+
+    integrantesSinTurno.forEach((docente) => {
+      const esCoordinadora = docente.especialidad && docente.especialidad.toLowerCase().includes("coordinadora");
+      const card = document.createElement("article");
+      card.className = "tarjeta-docente";
+      card.innerHTML = `
+        <div class="docente-cabecera">
+          <div class="docente-avatar ${esCoordinadora ? "coordinador" : ""}">
+            ${obtenerIniciales(docente.nombre)}
+          </div>
+          <div>
+            <h3>${escaparTexto(docente.nombre)}</h3>
+            <span class="docente-cargo ${esCoordinadora ? "coordinador" : ""}">
+              ${escaparTexto(docente.cargo || "Docente")}
+            </span>
+          </div>
+        </div>
+        <p>${escaparTexto(docente.especialidad)}</p>
+      `;
+      grid.appendChild(card);
+    });
+
+    lista.appendChild(seccion);
+  }
 
   if (filtrados.length === 0) {
     lista.innerHTML = '<p class="sin-resultados">No se encontraron docentes con esa búsqueda.</p>';
