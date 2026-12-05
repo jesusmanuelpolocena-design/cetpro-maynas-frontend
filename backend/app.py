@@ -429,7 +429,7 @@ def mis_matriculas(id_estudiante):
             JOIN periodos p ON m.id_periodo = p.id_periodo
             WHERE m.id_estudiante = %s
             ORDER BY m.fecha_solicitud DESC
-            """,
+            """,    
             (id_estudiante,)
         )
 
