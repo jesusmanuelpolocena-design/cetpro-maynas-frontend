@@ -25,6 +25,7 @@ DB_CONFIG = {
     'password': os.environ.get('DB_PASSWORD', 'COMPUTO27'),
     'database': os.environ.get('DB_NAME', 'cetpro_maynas'),
     'ssl_disabled': False,
+    'connection_timeout': 10,
 }
 
 
@@ -72,6 +73,7 @@ def obtener_carreras():
         return jsonify(carreras), 200
 
     except mysql.connector.Error as err:
+        print("ERROR MYSQL EN /api/carreras:", repr(err), flush=True)
         return jsonify({'error': f'Error de conexión o consulta en MySQL: {err}'}), 500
     finally:
         if cursor:
