@@ -59,30 +59,59 @@ function renderizarDocentes() {
   lista.innerHTML = "";
   const termino = buscar ? buscar.value.trim().toLowerCase() : "";
   const filtrados = docentes.filter((docente) => {
-    const texto = `${docente.nombre} ${docente.cargo} ${docente.especialidad}`.toLowerCase();
+    const texto = `${docente.nombre} ${docente.cargo} ${docente.especialidad} ${docente.turno || ""}`.toLowerCase();
     return texto.includes(termino);
   });
 
-  filtrados.forEach((docente) => {
-    const esCoordinadora = docente.cargo && docente.cargo.toLowerCase().includes("coord");
-    const card = document.createElement("article");
-    card.className = "tarjeta-docente";
-    card.innerHTML = `
-      <div class="docente-cabecera">
-        <div class="docente-avatar ${esCoordinadora ? "coordinador" : ""}">
-          ${obtenerIniciales(docente.nombre)}
-        </div>
-        <div>
-          <h3>${escaparTexto(docente.nombre)}</h3>
-          <span class="docente-cargo ${esCoordinadora ? "coordinador" : ""}">
-            ${escaparTexto(docente.cargo || "Docente")}
-          </span>
-        </div>
+  const grupos = [
+    { nombre: "Turno Mañana", clave: "Mañana" },
+    { nombre: "Turno Tarde", clave: "Tarde" },
+    { nombre: "Turno Noche", clave: "Noche" },
+    { nombre: "Sin turno asignado", clave: null }
+  ];
+
+  grupos.forEach((grupo) => {
+    const integrantes = filtrados.filter((docente) =>
+      grupo.clave ? docente.turno === grupo.clave : !docente.turno
+    );
+
+    if (integrantes.length === 0) return;
+
+    const seccion = document.createElement("section");
+    seccion.className = "grupo-docentes";
+    seccion.innerHTML = `
+      <div class="titulo-grupo-docentes">
+        <h2>${grupo.nombre}</h2>
+        <span>${integrantes.length} integrante${integrantes.length === 1 ? "" : "s"}</span>
       </div>
-      <p>${escaparTexto(docente.especialidad)}</p>
-      ${docente.turno ? `<span class="badge-turno">Turno ${escaparTexto(docente.turno)}</span>` : ""}
+      <div class="grid-docentes"></div>
     `;
-    lista.appendChild(card);
+
+    const grid = seccion.querySelector(".grid-docentes");
+
+    integrantes.forEach((docente) => {
+      const esCoordinadora = docente.especialidad && docente.especialidad.toLowerCase().includes("coordinadora");
+      const card = document.createElement("article");
+      card.className = "tarjeta-docente";
+      card.innerHTML = `
+        <div class="docente-cabecera">
+          <div class="docente-avatar ${esCoordinadora ? "coordinador" : ""}">
+            ${obtenerIniciales(docente.nombre)}
+          </div>
+          <div>
+            <h3>${escaparTexto(docente.nombre)}</h3>
+            <span class="docente-cargo ${esCoordinadora ? "coordinador" : ""}">
+              ${escaparTexto(docente.cargo || "Docente")}
+            </span>
+          </div>
+        </div>
+        <p>${escaparTexto(docente.especialidad)}</p>
+        ${docente.turno ? `<span class="badge-turno">Turno ${escaparTexto(docente.turno)}</span>` : ""}
+      `;
+      grid.appendChild(card);
+    });
+
+    lista.appendChild(seccion);
   });
 
   if (filtrados.length === 0) {

@@ -519,6 +519,37 @@ body {
     gap: 1.25rem;
 }
 
+.grupo-docentes {
+    grid-column: 1 / -1;
+    margin-bottom: 1.5rem;
+}
+
+.grupo-docentes .grid-docentes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.25rem;
+}
+
+.titulo-grupo-docentes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 2px solid rgba(244, 180, 0, 0.55);
+}
+
+.titulo-grupo-docentes h2 {
+    color: var(--dorado);
+    font-size: 1.2rem;
+}
+
+.titulo-grupo-docentes span {
+    color: #CBD5E1;
+    font-size: 0.85rem;
+}
+
 .tarjeta-docente {
     background-color: rgba(10, 37, 88, 0.92);
     border: 1px solid rgba(244, 180, 0, 0.35);
