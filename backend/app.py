@@ -2,6 +2,7 @@ from datetime import datetime
 import os
 import random
 import re
+import secrets
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import mysql.connector
@@ -102,6 +103,24 @@ MODULOS_POR_CARRERA = {
 
 def get_db_connection():
     return mysql.connector.connect(**DB_CONFIG)
+
+
+def validar_acceso_personal():
+    usuario_configurado = os.environ.get('PANEL_PERSONAL_USUARIO')
+    clave_configurada = os.environ.get('PANEL_PERSONAL_CLAVE')
+    if not usuario_configurado or not clave_configurada:
+        return jsonify({'error': 'El acceso de personal no está configurado en el servidor.'}), 503
+
+    credenciales = request.authorization
+    if (
+        not credenciales
+        or credenciales.type.lower() != 'basic'
+        or not secrets.compare_digest(credenciales.username or '', usuario_configurado)
+        or not secrets.compare_digest(credenciales.password or '', clave_configurada)
+    ):
+        return jsonify({'error': 'Usuario o contraseña incorrectos.'}), 401
+
+    return None
 
 
 # ---------------------------------------------------------
@@ -237,6 +256,40 @@ def crear_solicitud_inscripcion():
     except mysql.connector.Error as err:
         if conn:
             conn.rollback()
+        return jsonify({'error': f'Error de base de datos: {err}'}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if conn and conn.is_connected():
+            conn.close()
+
+
+@app.route('/api/solicitudes-inscripcion', methods=['GET'])
+def obtener_solicitudes_inscripcion():
+    error_acceso = validar_acceso_personal()
+    if error_acceso:
+        return error_acceso
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT s.codigo_seguimiento, s.nombres, s.apellidos, s.correo, s.telefono,
+                   s.modulo, s.estado, s.fecha_solicitud,
+                   c.nombre AS carrera, t.nombre_turno AS turno
+            FROM solicitudes_inscripcion s
+            JOIN carreras c ON c.id_carrera = s.id_carrera
+            JOIN secciones_turnos t ON t.id_turno = s.id_turno
+            ORDER BY s.fecha_solicitud DESC, s.id_solicitud DESC
+            """
+        )
+        return jsonify(cursor.fetchall()), 200
+
+    except mysql.connector.Error as err:
+        print("ERROR MYSQL EN GET /api/solicitudes-inscripcion:", repr(err), flush=True)
         return jsonify({'error': f'Error de base de datos: {err}'}), 500
     finally:
         if cursor:

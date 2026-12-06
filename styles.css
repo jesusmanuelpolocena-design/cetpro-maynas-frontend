@@ -749,10 +749,19 @@ body {
     margin-bottom: 0.9rem;
 }
 
-#vistaAlumnos .encabezado-seccion h2,
-#vistaAlumnos .encabezado-seccion p,
-#vistaAlumnos .form-grupo label {
+#vistaSolicitudes .encabezado-seccion h2,
+#vistaSolicitudes .encabezado-seccion p,
+#vistaSolicitudes .form-grupo label {
     color: var(--blanco);
+}
+
+.tabla-solicitudes-contenedor {
+    margin-top: 1rem;
+    overflow-x: auto;
+}
+
+.tabla-solicitudes {
+    min-width: 1050px;
 }
 
 footer {
