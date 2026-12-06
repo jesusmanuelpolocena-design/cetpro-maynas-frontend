@@ -11,7 +11,7 @@ const CLAVE_SESION = "cetpro_sesion_personal";
 
 // Credenciales de prueba: cámbialas o muévelas a tu backend antes de publicar
 const CUENTAS_AUTORIZADAS = [
-  { usuario: "admin", clave: "123", nombre: "Coordinación Académica" }
+  { usuario: "CetproMaynas", clave: "Maynas1310", nombre: "Coordinación Académica" }
 ];
 
 const ALUMNOS_EJEMPLO = [
