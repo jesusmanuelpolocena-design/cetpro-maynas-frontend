@@ -2,6 +2,7 @@ const API_URL = "https://cetpro-maynas-api.onrender.com";
 
 const formulario = document.getElementById("formInscripcion");
 const selectorCarrera = document.getElementById("carrera");
+const selectorModulo = document.getElementById("modulo");
 const selectorTurno = document.getElementById("turno");
 const botonEnviar = document.getElementById("enviar");
 const mensaje = document.getElementById("mensaje");
@@ -40,6 +41,7 @@ async function cargarCarreras() {
     if (seleccionInicial) {
       selectorCarrera.value = seleccionInicial.id_carrera;
       cargarTurnos();
+      cargarModulos();
     }
     actualizarBoton();
   } catch (error) {
@@ -76,12 +78,44 @@ function cargarTurnos() {
   actualizarBoton();
 }
 
-function actualizarBoton() {
-  botonEnviar.disabled = !selectorCarrera.value || !selectorTurno.value;
+function cargarModulos() {
+  const carrera = carreras.find((item) => String(item.id_carrera) === selectorCarrera.value);
+  selectorModulo.innerHTML = '<option value="">Selecciona un módulo...</option>';
+
+  if (!carrera) {
+    selectorModulo.innerHTML = '<option value="">Primero elige una especialidad</option>';
+    selectorModulo.disabled = true;
+    actualizarBoton();
+    return;
+  }
+
+  const modulos = Array.isArray(carrera.modulos) ? carrera.modulos : [];
+  modulos.forEach((modulo) => {
+    const opcion = document.createElement("option");
+    opcion.value = modulo;
+    opcion.textContent = modulo;
+    selectorModulo.appendChild(opcion);
+  });
+
+  if (modulos.length === 0) {
+    selectorModulo.innerHTML = '<option value="">No hay módulos publicados para esta especialidad</option>';
+    selectorModulo.disabled = true;
+  } else {
+    selectorModulo.disabled = false;
+  }
+  actualizarBoton();
 }
 
-selectorCarrera.addEventListener("change", cargarTurnos);
+function actualizarBoton() {
+  botonEnviar.disabled = !selectorCarrera.value || !selectorModulo.value || !selectorTurno.value;
+}
+
+selectorCarrera.addEventListener("change", () => {
+  cargarTurnos();
+  cargarModulos();
+});
 selectorTurno.addEventListener("change", actualizarBoton);
+selectorModulo.addEventListener("change", actualizarBoton);
 
 formulario.addEventListener("submit", async (evento) => {
   evento.preventDefault();
@@ -97,7 +131,8 @@ formulario.addEventListener("submit", async (evento) => {
     correo: document.getElementById("correo").value.trim(),
     telefono: document.getElementById("celular").value.trim(),
     id_carrera: Number(selectorCarrera.value),
-    id_turno: Number(selectorTurno.value)
+    id_turno: Number(selectorTurno.value),
+    modulo: selectorModulo.value
   };
 
   try {
@@ -116,6 +151,8 @@ formulario.addEventListener("submit", async (evento) => {
     formulario.reset();
     selectorTurno.innerHTML = '<option value="">Primero elige una especialidad</option>';
     selectorTurno.disabled = true;
+    selectorModulo.innerHTML = '<option value="">Primero elige una especialidad</option>';
+    selectorModulo.disabled = true;
   } catch (error) {
     mostrarMensaje(error.message || "No se pudo enviar la solicitud. Intenta nuevamente.", "error");
   } finally {

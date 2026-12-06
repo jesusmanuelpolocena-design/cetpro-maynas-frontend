@@ -28,6 +28,77 @@ DB_CONFIG = {
     'connection_timeout': 10,
 }
 
+MODULOS_POR_CARRERA = {
+    1: [
+        "MÓDULO I: MANTENIMIENTO Y REPARACIÓN DE SISTEMAS INFORMÁTICOS Y DE SERVICIO FUNCIONAL.",
+        "MÓDULO II: CONTROL DE RIESGOS Y ADMINISTRACIÓN DE CENTRO DE PROCESAMIENTO DE DATOS (CPD)",
+        "MÓDULO III: DESARROLLO DE SISTEMAS DE TI Y BASE DE DATOS",
+        "MÓDULO IV: ADMINISTRACIÓN DE PLATAFORMAS TI",
+    ],
+    2: [
+        "MÓDULO I: ORGANIZACIÓN Y GESTIÓN DEL ÁREA DE COCINA",
+        "MÓDULO II: GESTIÓN DE INSUMOS DEL ÁREA DE COCINA",
+        "MÓDULO III: PREPARACIONES CULINARIAS",
+        "MÓDULO IV: SERVICIOS GASTRONÓMICOS",
+    ],
+    3: [
+        "MÓDULO I: CORTES, BARBERÍA, PEINADOS Y POSTIZOS",
+        "MÓDULO II: TRATAMIENTO CAPILAR, TINTURACIÓN, ONDULACIÓN Y LACEADO",
+        "MÓDULO III: MAQUILLAJE INTEGRAL",
+        "MÓDULO IV: MANICURE Y PEDICURE",
+    ],
+    4: [
+        "MÓDULO I: CONTROL DE CALIDAD DE LA PRODUCCIÓN DE PRENDAS DE VESTIR",
+        "MÓDULO II: TÉCNICAS DE TRAZADO, TENDIDO Y CORTE DE PRENDAS DE VESTIR.",
+        "MÓDULO III: TÉCNICAS DE CONFECCIÓN DE PRENDAS DE VESTIR",
+        "MÓDULO IV: TÉCNICAS DE PROCESO DE ACABADOS EN PRENDAS DE VESTIR",
+    ],
+    5: [
+        "MÓDULO I: DIBUJO DE PLANOS EN SOLDADURA",
+        "MÓDULO II: HABILITADO DE MATERIALES EN SOLDADURA",
+        "MÓDULO III: PROCESOS DE SOLDADURA I",
+        "MÓDULO IV: PROCESOS DE SOLDADURA II",
+    ],
+    6: [
+        "MÓDULO I: MANTENIMIENTO DE MOTORES DE COMBUSTIÓN INTERNA Y AFINAMIENTO DE MOTORES GASOLINEROS Y FULL INYECCIÓN",
+        "MÓDULO II: DIAGNÓSTICO Y MANTENIMIENTO DE SISTEMAS PRINCIPALES; ALIMENTACIÓN, REFRIGERACIÓN, LUBRICACIÓN, DISTRIBUCIÓN DEL MOTOR",
+        "MÓDULO III: MANTENIMIENTO DEL SISTEMA ELÉCTRICO CARGA ARRANQUE Y CIRCUITOS AUXILIARES ELÉCTRICOS",
+        "MÓDULO IV: MANTENIMIENTO Y REPARACIÓN DEL SISTEMA DE TRANSMISIÓN, SUSPENSIÓN, FRENO Y DIRECCIÓN.",
+    ],
+    7: [
+        "MÓDULO I: ACONDICIONAMIENTO, MEZCLADO Y TÉCNICAS DE BIOTECNOLOGÍA EN PRODUCTOS DE PANADERÍA Y PASTELERÍA",
+        "MÓDULO II: TÉCNICAS DE FORMADO, TRATAMIENTO TÉRMICO Y PRESENTACIÓN DE PRODUCTOS DE PANADERÍA Y PASTELERÍA",
+        "MÓDULO III: ACABADOS DE PRODUCTOS DE PANIFICACIÓN",
+        "MÓDULO IV: ENVASADO Y CONTROL DE CALIDAD DE PRODUCTOS DE PANIFICACIÓN INDUSTRIAL",
+    ],
+    8: [
+        "MÓDULO I: IMPLEMENTACIÓN Y OPERATIVIDAD DE SISTEMAS ELÉCTRICOS",
+        "MÓDULO II: INSTALACIÓN Y MANTENIMIENTO DE SISTEMAS ELÉCTRICOS Y ELECTRÓNICOS.",
+        "MÓDULO III: INSTALACIÓN Y MANTENIMIENTO DE SUMINISTRO ELÉCTRICO I",
+        "MÓDULO IV: INSTALACIÓN Y MANTENIMIENTO DE SUMINISTRO ELÉCTRICO I",
+    ],
+    9: [
+        "MÓDULO 1: PROCESOS DE CONTABILIDAD Y FINANZAS I.",
+        "MÓDULO 2: PROCESOS DE CONTABILIDAD Y FINANZAS II.",
+    ],
+    10: [
+        "MÓDULO 1: REDACCIÓN Y TRÁMITE DOCUMENTARIO",
+        "MÓDULO 2: PROCESAMIENTO Y ARCHIVO DOCUMENTARIO",
+    ],
+    11: [
+        "MÓDULO 1: ACTIVIDADES DE ALMACENAMIENTO",
+        "MÓDULO 2: ALMACENAMIENTO DE LOS PRODUCTOS",
+    ],
+    12: [
+        "MÓDULO 1: TÉCNICAS BÁSICAS DE CONFECCIÓN DE ARTÍCULOS DE CUERO Y MARROQUINERÍA",
+        "MÓDULO 2: ARMADO Y ACABADO DE ARTÍCULOS DE CUERO Y MARROQUINERÍA",
+    ],
+    13: [
+        "MÓDULO 1: ORGANIZACIÓN PARA EL SERVICIO HOSTELERO.",
+        "MÓDULO 2: ATENCIÓN Y GESTIÓN HOSTELERA",
+    ],
+}
+
 
 def get_db_connection():
     return mysql.connector.connect(**DB_CONFIG)
@@ -59,6 +130,7 @@ def obtener_carreras():
         carreras = cursor.fetchall()
 
         for carrera in carreras:
+            carrera['modulos'] = MODULOS_POR_CARRERA.get(carrera['id_carrera'], [])
             cursor.execute(
                 """
                 SELECT id_turno, nombre_turno, vacantes
@@ -92,12 +164,16 @@ def crear_solicitud_inscripcion():
     apellidos = str(datos.get('apellidos') or '').strip()
     correo = str(datos.get('correo') or '').strip().lower()
     telefono = str(datos.get('telefono') or '').strip()
+    modulo = str(datos.get('modulo') or '').strip()
 
     try:
         id_carrera = int(datos.get('id_carrera'))
         id_turno = int(datos.get('id_turno'))
     except (TypeError, ValueError):
         return jsonify({'error': 'Selecciona una especialidad y un turno válidos.'}), 400
+
+    if modulo not in MODULOS_POR_CARRERA.get(id_carrera, []):
+        return jsonify({'error': 'Selecciona un módulo válido para la especialidad elegida.'}), 400
 
     if not nombres or len(nombres) > 100:
         return jsonify({'error': 'Ingresa nombres válidos (máximo 100 caracteres).'}), 400
@@ -137,10 +213,10 @@ def crear_solicitud_inscripcion():
                 cursor.execute(
                     """
                     INSERT INTO solicitudes_inscripcion
-                        (codigo_seguimiento, nombres, apellidos, correo, telefono, id_carrera, id_turno)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                        (codigo_seguimiento, nombres, apellidos, correo, telefono, id_carrera, id_turno, modulo)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                     """,
-                    (candidato, nombres, apellidos, correo, telefono, id_carrera, id_turno)
+                    (candidato, nombres, apellidos, correo, telefono, id_carrera, id_turno, modulo)
                 )
                 codigo = candidato
                 break
