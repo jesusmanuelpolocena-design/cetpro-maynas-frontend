@@ -46,7 +46,9 @@ formLogin.addEventListener("submit", async (evento) => {
     sessionStorage.setItem(CLAVE_AUTORIZACION_PERSONAL, autorizacion);
     window.location.assign("solicitudes-personal.html");
   } catch (error) {
-    errorLogin.textContent = error.message || "No se pudo iniciar sesión. Intenta nuevamente.";
+    errorLogin.textContent = error instanceof TypeError
+      ? "No se pudo conectar con la API. Despliega la versión actualizada del backend e inténtalo nuevamente."
+      : error.message || "No se pudo iniciar sesión. Intenta nuevamente.";
     errorLogin.hidden = false;
   } finally {
     botonIngresar.disabled = false;

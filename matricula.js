@@ -236,14 +236,7 @@ formulario.addEventListener("submit", async (evento) => {
     modulo: selectorModulo.value
   };
 
-  let ventanaConfirmacion = null;
   try {
-    ventanaConfirmacion = window.open("about:blank", "_blank");
-    if (ventanaConfirmacion) {
-      ventanaConfirmacion.document.title = "Enviando solicitud | CETPRO Maynas";
-      ventanaConfirmacion.document.body.textContent = "Tu solicitud está siendo enviada. Espera la confirmación.";
-    }
-
     const respuesta = await fetch(`${API_URL}/api/solicitudes-inscripcion`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -269,15 +262,8 @@ formulario.addEventListener("submit", async (evento) => {
       turno: turnoElegido.nombre_turno
     });
     const urlConfirmacion = `confirmacion-inscripcion.html?${parametros.toString()}`;
-
-    if (ventanaConfirmacion && !ventanaConfirmacion.closed) {
-      ventanaConfirmacion.location.replace(urlConfirmacion);
-      window.location.replace("index.html");
-    } else {
-      window.location.assign(urlConfirmacion);
-    }
+    window.location.assign(urlConfirmacion);
   } catch (error) {
-    if (ventanaConfirmacion && !ventanaConfirmacion.closed) ventanaConfirmacion.close();
     mostrarMensaje(error.message || "No se pudo enviar la solicitud. Intenta nuevamente.", "error");
   } finally {
     botonEnviar.textContent = "Enviar solicitud de inscripción";

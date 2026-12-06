@@ -107,7 +107,9 @@ async function cargarSolicitudes() {
     vistaSolicitudes.hidden = false;
     renderizarSolicitudes(buscarSolicitud.value);
   } catch (error) {
-    estadoSolicitudes.textContent = error.message || "No se pudieron cargar las solicitudes.";
+    estadoSolicitudes.textContent = error instanceof TypeError
+      ? "No se pudo conectar con la API. Despliega la versión actualizada del backend e inténtalo nuevamente."
+      : error.message || "No se pudieron cargar las solicitudes.";
   }
 }
 
