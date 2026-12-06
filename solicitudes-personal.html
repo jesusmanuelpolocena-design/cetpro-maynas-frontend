@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitudes de Inscripción | CETPRO MAYNAS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="topbar-contenido">
+      <a href="index.html" class="marca-cetpro">
+        <img src="img/lg-maynas.png" alt="Logo CETPRO Maynas" class="logo-cetpro" />
+        <div class="marca-texto">
+          <strong>CETPRO MAYNAS</strong>
+          <span>Panel de Personal Autorizado</span>
+        </div>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="docentes.html">Docentes</a></li>
+          <li><a href="matricula.html" class="btn-dorado">Automatrícula</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <p id="estadoSolicitudes" class="subtitulo-seccion" role="status">Cargando solicitudes...</p>
+
+    <section id="vistaSolicitudes" hidden>
+      <div class="encabezado-seccion">
+        <div>
+          <h2 class="titulo-seccion">Solicitudes de Inscripción</h2>
+          <p id="bienvenidaPersonal" class="subtitulo-seccion"></p>
+        </div>
+        <button type="button" id="btnCerrarSesion" class="btn-azul">Cerrar sesión</button>
+      </div>
+
+      <div class="form-grupo">
+        <label for="buscarSolicitud">Buscar solicitud</label>
+        <input type="search" id="buscarSolicitud" placeholder="Filtra por código, nombre, correo o especialidad..." />
+      </div>
+
+      <div class="tabla-solicitudes-contenedor">
+        <table class="tabla-seguimiento tabla-solicitudes">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Fecha</th>
+              <th>Apellidos y nombres</th>
+              <th>Correo</th>
+              <th>Celular</th>
+              <th>Especialidad</th>
+              <th>Módulo</th>
+              <th>Turno</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaSolicitudes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="solicitudes-personal.js"></script>
+</body>
+</html>
