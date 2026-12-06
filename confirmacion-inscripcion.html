@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmación de inscripción | CETPRO MAYNAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --azul: #072963;
+      --dorado: #f5b400;
+      --texto: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--texto);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: linear-gradient(rgba(7, 41, 99, 0.82), rgba(7, 41, 99, 0.88)), url("img/fachada-cetpro.jpeg") center / cover fixed;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.8rem 5%;
+      color: white;
+      background: rgba(7, 41, 99, 0.96);
+      border-bottom: 4px solid var(--dorado);
+    }
+
+    header img { width: 64px; height: 64px; object-fit: contain; }
+    header strong { display: block; font-size: 1.15rem; }
+    header span { color: var(--dorado); font-size: 0.82rem; }
+
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .tarjeta {
+      width: min(100%, 620px);
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 18px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .icono { color: #15803d; font-size: 4rem; }
+    h1 { margin: 0.5rem 0; color: var(--azul); }
+    .descripcion { color: var(--muted); line-height: 1.6; }
+    .codigo {
+      margin: 1.5rem 0;
+      padding: 1rem;
+      color: var(--azul);
+      background: #f1f5f9;
+      border: 1px dashed var(--azul);
+      border-radius: 10px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      overflow-wrap: anywhere;
+    }
+
+    .datos {
+      margin: 1.5rem 0;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .datos p { margin: 0.5rem 0; }
+    .datos strong { color: var(--azul); }
+    .acciones { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; }
+    .boton {
+      display: inline-block;
+      padding: 0.8rem 1rem;
+      color: var(--azul);
+      background: var(--dorado);
+      border-radius: 9px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .boton-secundario { color: var(--azul); background: #e2e8f0; }
+    .error { color: #991b1b; }
+    [hidden] { display: none !important; }
+    footer { padding: 1rem; color: #e2e8f0; font-size: 0.82rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="img/lg-maynas.png" alt="Logo CETPRO Maynas" />
+    <div>
+      <strong>CETPRO MAYNAS</strong>
+      <span>Iquitos - Loreto | Formación Técnica</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="confirmacion" class="tarjeta" hidden aria-labelledby="titulo">
+      <i class="bx bx-check-circle icono" aria-hidden="true"></i>
+      <h1 id="titulo">¡Solicitud recibida!</h1>
+      <p class="descripcion">Tu solicitud fue recibida correctamente. Guarda este código para consultar el seguimiento. La recepción no reserva una vacante; CETPRO Maynas se comunicará contigo para los siguientes pasos.</p>
+      <div id="codigoSeguimiento" class="codigo"></div>
+      <div class="datos">
+        <p><strong>Especialidad:</strong> <span id="carreraConfirmada"></span></p>
+        <p><strong>Módulo:</strong> <span id="moduloConfirmado"></span></p>
+        <p><strong>Turno:</strong> <span id="turnoConfirmado"></span></p>
+      </div>
+      <div class="acciones">
+        <a href="matricula.html" class="boton">Nueva inscripción</a>
+        <a href="index.html" class="boton boton-secundario">Regresar</a>
+      </div>
+    </section>
+
+    <section id="errorConfirmacion" class="tarjeta" hidden>
+      <h1>No se encontró la confirmación</h1>
+      <p id="mensajeConfirmacion" class="error"></p>
+      <div class="acciones">
+        <a href="matricula.html" class="boton">Ir a inscripción</a>
+        <a href="index.html" class="boton boton-secundario">Volver al inicio</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>CETPRO Maynas - Iquitos, Loreto</footer>
+
+  <script>
+    const confirmacion = document.getElementById("confirmacion");
+    const errorConfirmacion = document.getElementById("errorConfirmacion");
+    const parametros = new URLSearchParams(window.location.search);
+    const datos = {
+      codigo: parametros.get("codigo"),
+      carrera: parametros.get("carrera"),
+      modulo: parametros.get("modulo"),
+      turno: parametros.get("turno")
+    };
+
+    if (datos && datos.codigo && datos.carrera && datos.modulo && datos.turno) {
+      document.getElementById("codigoSeguimiento").textContent = datos.codigo;
+      document.getElementById("carreraConfirmada").textContent = datos.carrera;
+      document.getElementById("moduloConfirmado").textContent = datos.modulo;
+      document.getElementById("turnoConfirmado").textContent = datos.turno;
+      confirmacion.hidden = false;
+    } else {
+      document.getElementById("mensajeConfirmacion").textContent =
+        "Vuelve a la página de inscripción. Si ya enviaste la solicitud, conserva el código de seguimiento que recibiste.";
+      errorConfirmacion.hidden = false;
+    }
+  </script>
+</body>
+</html>

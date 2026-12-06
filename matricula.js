@@ -236,7 +236,14 @@ formulario.addEventListener("submit", async (evento) => {
     modulo: selectorModulo.value
   };
 
+  let ventanaConfirmacion = null;
   try {
+    ventanaConfirmacion = window.open("about:blank", "_blank");
+    if (ventanaConfirmacion) {
+      ventanaConfirmacion.document.title = "Enviando solicitud | CETPRO Maynas";
+      ventanaConfirmacion.document.body.textContent = "Tu solicitud está siendo enviada. Espera la confirmación.";
+    }
+
     const respuesta = await fetch(`${API_URL}/api/solicitudes-inscripcion`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -245,16 +252,32 @@ formulario.addEventListener("submit", async (evento) => {
     const resultado = await respuesta.json();
     if (!respuesta.ok) throw new Error(resultado.error || `El servidor respondió HTTP ${respuesta.status}.`);
 
-    mostrarMensaje(
-      `Solicitud enviada correctamente. Tu código de seguimiento es ${resultado.codigo_seguimiento}. Esta solicitud no reserva una vacante; la institución se comunicará contigo para confirmarla.`,
-      "exito"
+    const carreraElegida = carreras.find((carrera) =>
+      String(carrera.id_carrera) === selectorCarrera.value
     );
-    formulario.reset();
-    selectorTurno.innerHTML = '<option value="">Primero elige una especialidad</option>';
-    selectorTurno.disabled = true;
-    selectorModulo.innerHTML = '<option value="">Primero elige una especialidad</option>';
-    selectorModulo.disabled = true;
+    const turnoElegido = carreraElegida && Array.isArray(carreraElegida.turnos)
+      ? carreraElegida.turnos.find((turno) => String(turno.id_turno) === selectorTurno.value)
+      : null;
+    if (!resultado.codigo_seguimiento || !carreraElegida || !turnoElegido) {
+      throw new Error("La solicitud fue recibida, pero no se pudo preparar la página de confirmación. Comunícate con CETPRO Maynas.");
+    }
+
+    const parametros = new URLSearchParams({
+      codigo: resultado.codigo_seguimiento,
+      carrera: carreraElegida.nombre,
+      modulo: selectorModulo.value,
+      turno: turnoElegido.nombre_turno
+    });
+    const urlConfirmacion = `confirmacion-inscripcion.html?${parametros.toString()}`;
+
+    if (ventanaConfirmacion && !ventanaConfirmacion.closed) {
+      ventanaConfirmacion.location.replace(urlConfirmacion);
+      window.location.replace("index.html");
+    } else {
+      window.location.assign(urlConfirmacion);
+    }
   } catch (error) {
+    if (ventanaConfirmacion && !ventanaConfirmacion.closed) ventanaConfirmacion.close();
     mostrarMensaje(error.message || "No se pudo enviar la solicitud. Intenta nuevamente.", "error");
   } finally {
     botonEnviar.textContent = "Enviar solicitud de inscripción";
