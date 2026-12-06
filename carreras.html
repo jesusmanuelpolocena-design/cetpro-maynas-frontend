@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oferta Formativa 2026 | CETPRO MAYNAS</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <style>
     body {
@@ -143,10 +144,15 @@
       background-color: #f4b400;
       color: #0b2249;
       font-weight: bold;
+      font-size: 1.45rem;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    .avatar-siglas i {
+      line-height: 1;
     }
 
     .tarjeta-cabecera h3 {
@@ -385,6 +391,7 @@
       {
         numero: 1,
         siglas: "PT",
+        icono: "bx-laptop",
         nombre: "PLATAFORMAS Y SERVICIOS DE TI - 1",
         imagen: "img/plataforma.jpeg",
         ciclo: "TECNICO",
@@ -398,6 +405,7 @@
       {
         numero: 2,
         siglas: "CG",
+        icono: "bx-food-menu",
         nombre: "COCINA Y SERVICIOS GASTRONÓMICOS 2",
         imagen: "img/cocina.jpeg",
         ciclo: "TECNICO",
@@ -411,6 +419,7 @@
       {
         numero: 3,
         siglas: "ES",
+        icono: "bx-cut",
         nombre: "ESTILISMO",
         imagen: "img/estilismo.jpeg",
         ciclo: "TECNICO",
@@ -424,6 +433,7 @@
       {
         numero: 4,
         siglas: "FP",
+        icono: "bx-t-shirt",
         nombre: "FABRICACIÓN DE PRENDAS DE VESTIR",
         imagen: "img/confeccion.jpeg",
         ciclo: "TECNICO",
@@ -437,6 +447,7 @@
       {
         numero: 5,
         siglas: "SO",
+        icono: "bx-wrench",
         nombre: "SOLDADURA",
         imagen: "img/soldadura.jpeg",
         ciclo: "TECNICO",
@@ -450,6 +461,7 @@
       {
         numero: 6,
         siglas: "MM",
+        icono: "bx-cog",
         nombre: "MANTENIMIENTO DE MOTOS Y VEHICULOS AFINES",
         imagen: "img/mecanica.jpeg",
         ciclo: "TECNICO",
@@ -463,6 +475,7 @@
       {
         numero: 7,
         siglas: "PI",
+        icono: "bx-cookie",
         nombre: "PANIFICACIÓN INDUSTRIAL - 3",
         imagen: "img/panificacion.jpg",
         ciclo: "TECNICO",
@@ -476,6 +489,7 @@
       {
         numero: 8,
         siglas: "ME",
+        icono: "bx-bolt",
         nombre: "MANTENIMIENTO DE SERVICIOS ELECTRICOS",
         imagen: "img/electicidad.jpeg",
         ciclo: "TECNICO",
@@ -489,6 +503,7 @@
       {
         numero: 9,
         siglas: "AC",
+        icono: "bx-calculator",
         nombre: "ASISTENCIA EN CONTABILIDAD",
         imagen: "img/contabilidad.jpeg",
         ciclo: "AUXILIAR TECNICO",
@@ -502,6 +517,7 @@
       {
         numero: 10,
         siglas: "AA",
+        icono: "bx-briefcase",
         nombre: "APOYO ADMINISTRATIVO",
         imagen: "img/administracion.jpeg",
         ciclo: "AUXILIAR TECNICO",
@@ -515,6 +531,7 @@
       {
         numero: 11,
         siglas: "OA",
+        icono: "bx-package",
         nombre: "OPERACIONES DE ALMACENAMIENTO",
         imagen: "img/almacenamiento.avif",
         ciclo: "AUXILIAR TECNICO",
@@ -528,6 +545,7 @@
       {
         numero: 12,
         siglas: "CM",
+        icono: "bx-shopping-bag",
         nombre: "CONFECCIÓN DE ARTICULOS DE CUERO Y MARROQUERÍA",
         imagen: "img/marroqueria.jpeg",
         ciclo: "AUXILIAR TECNICO",
@@ -541,6 +559,7 @@
       {
         numero: 13,
         siglas: "SR",
+        icono: "bx-bed",
         nombre: "SERVICIOS PARA RECEPCIÓN DE HOSTELERÍA",
         imagen: "img/hosteleria.jpeg",
         ciclo: "AUXILIAR TECNICO",
@@ -602,7 +621,7 @@
           '<div class="tarjeta-item" role="button" tabindex="0" data-index="' + index + '" title="Haz clic para ver información de la carrera">' +
             '<img class="tarjeta-imagen" src="' + c.imagen + '" alt="' + c.nombre + '" onerror="this.onerror=null;this.src=\'img/fachada-cetpro.jpeg\';">' +
             '<div class="tarjeta-cabecera">' +
-              '<span class="avatar-siglas">' + c.siglas + '</span>' +
+              '<span class="avatar-siglas" aria-hidden="true"><i class="bx ' + c.icono + '"></i></span>' +
               '<div>' +
                 '<h3>' + c.numero + ". " + c.nombre + '</h3>' +
                 '<span class="etiqueta-rol">Ciclo: ' + c.ciclo + '</span>' +
