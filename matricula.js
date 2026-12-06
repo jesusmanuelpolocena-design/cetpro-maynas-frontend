@@ -97,11 +97,38 @@ async function cargarCarreras() {
 
     carreras = datos;
     selectorCarrera.innerHTML = '<option value="">Selecciona una especialidad...</option>';
+    const gruposCarreras = [
+      { ciclo: "TECNICO", etiqueta: "Técnico", carreras: [] },
+      { ciclo: "AUXILIAR TECNICO", etiqueta: "Auxiliar Técnico", carreras: [] },
+      { ciclo: "OTROS", etiqueta: "Otros programas", carreras: [] }
+    ];
+
     carreras.forEach((carrera) => {
-      const opcion = document.createElement("option");
-      opcion.value = carrera.id_carrera;
-      opcion.textContent = carrera.nombre;
-      selectorCarrera.appendChild(opcion);
+      const ciclo = String(carrera.ciclo || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .trim();
+      const grupo = ciclo.includes("AUXILIAR")
+        ? gruposCarreras[1]
+        : ciclo === "TECNICO"
+          ? gruposCarreras[0]
+          : gruposCarreras[2];
+      grupo.carreras.push(carrera);
+    });
+
+    gruposCarreras.forEach((grupo) => {
+      if (grupo.carreras.length === 0) return;
+
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = grupo.etiqueta;
+      grupo.carreras.forEach((carrera) => {
+        const opcion = document.createElement("option");
+        opcion.value = carrera.id_carrera;
+        opcion.textContent = carrera.nombre;
+        optgroup.appendChild(opcion);
+      });
+      selectorCarrera.appendChild(optgroup);
     });
     selectorCarrera.disabled = false;
 
