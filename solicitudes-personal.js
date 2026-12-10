@@ -71,6 +71,7 @@ function renderizarSolicitudes(filtro = "") {
 
   filtradas.forEach((solicitud) => {
     const fila = document.createElement("tr");
+    const resuelta = ["Aprobada", "Rechazada", "Cerrada"].includes(solicitud.estado);
     fila.innerHTML = `
       <td data-label="Código">${escaparTexto(solicitud.codigo_seguimiento)}</td>
       <td data-label="Estudiante">${escaparTexto(`${solicitud.apellidos || ""}, ${solicitud.nombres || ""}`)}</td>
@@ -78,8 +79,25 @@ function renderizarSolicitudes(filtro = "") {
       <td data-label="Módulo">${escaparTexto(solicitud.modulo)}</td>
       <td data-label="Turno">${escaparTexto(String(solicitud.turno || "").split(" (")[0])}</td>
       <td data-label="Estado"><span class="estado-solicitud ${solicitud.estado === "Aprobada" ? "aprobada" : solicitud.estado === "Rechazada" ? "rechazada" : ""}">${escaparTexto(solicitud.estado)}</span></td>
-      <td data-label="Detalle"><button type="button" class="btn-ver-detalle" data-id="${Number(solicitud.id_solicitud)}">Ver detalle</button></td>
+      <td data-label="Acciones">
+        <div class="acciones-solicitud-tabla">
+          <button type="button" class="btn-ver-detalle" data-accion="detalle">Ver detalle</button>
+          ${resuelta ? "" : `
+            <button type="button" class="btn-accion-solicitud aprobar" data-accion="aprobar">Aprobar</button>
+            <button type="button" class="btn-accion-solicitud rechazar" data-accion="rechazar">Rechazar</button>
+          `}
+        </div>
+      </td>
     `;
+    fila.querySelector('[data-accion="detalle"]').addEventListener("click", () => {
+      mostrarDetalleSolicitud(solicitud);
+    });
+    fila.querySelector('[data-accion="aprobar"]')?.addEventListener("click", (evento) => {
+      cambiarEstadoSolicitud(solicitud, "Aprobada", evento.currentTarget);
+    });
+    fila.querySelector('[data-accion="rechazar"]')?.addEventListener("click", (evento) => {
+      cambiarEstadoSolicitud(solicitud, "Rechazada", evento.currentTarget);
+    });
     cuerpoTabla.appendChild(fila);
   });
 }
@@ -394,9 +412,7 @@ async function retirarRegistro(tipo, id) {
   }
 }
 
-function mostrarDetalleSolicitud(idSolicitud) {
-  const solicitud = solicitudes.find((item) => Number(item.id_solicitud) === idSolicitud);
-  if (!solicitud) return;
+function mostrarDetalleSolicitud(solicitud) {
   solicitudSeleccionada = solicitud;
 
   const datos = {
@@ -567,13 +583,23 @@ async function guardarConfiguracionSitio(evento) {
   }
 }
 
-async function cambiarEstadoSolicitud(idSolicitud, estado, boton) {
+async function cambiarEstadoSolicitud(solicitud, estado, boton) {
   const accion = estado === "Aprobada" ? "aceptar" : "rechazar";
   if (!window.confirm(`¿Confirmas que deseas ${accion} esta solicitud? Esta acción no se puede deshacer.`)) return;
 
-  boton.disabled = true;
-  const mensaje = document.getElementById("mensajeGestion");
+  const detalleAbierto = detalleDialog.open && solicitudSeleccionada === solicitud;
+  const mensaje = document.getElementById(detalleAbierto ? "mensajeDetalle" : "mensajeGestion");
   mensaje.hidden = true;
+  const idSolicitud = Number(solicitud.id_solicitud);
+  if (!Number.isInteger(idSolicitud) || idSolicitud <= 0) {
+    mostrarMensaje(
+      mensaje,
+      "No se puede actualizar esta solicitud porque la API no devolvió un identificador válido."
+    );
+    return;
+  }
+
+  boton.disabled = true;
   try {
     const respuesta = await fetch(`${API_URL}/api/solicitudes-inscripcion/${idSolicitud}/estado`, {
       method: "PATCH",
@@ -592,8 +618,7 @@ async function cambiarEstadoSolicitud(idSolicitud, estado, boton) {
       throw new Error(resultado.error || `El servidor respondió HTTP ${respuesta.status}.`);
     }
 
-    const solicitud = solicitudes.find((item) => Number(item.id_solicitud) === idSolicitud);
-    if (solicitud) solicitud.estado = resultado.estado;
+    solicitud.estado = resultado.estado;
     actualizarResumen();
     renderizarSolicitudes(buscarSolicitud.value);
     detalleDialog.close();
@@ -642,11 +667,6 @@ function renderizarPanelActivo() {
 
 btnCerrarSesion.addEventListener("click", cerrarSesion);
 buscarSolicitud.addEventListener("input", renderizarPanelActivo);
-cuerpoTabla.addEventListener("click", (evento) => {
-  const boton = evento.target.closest("button[data-id]");
-  if (!boton) return;
-  mostrarDetalleSolicitud(Number(boton.dataset.id));
-});
 document.getElementById("btnNuevaCarrera").addEventListener("click", () => abrirEditorCarrera());
 document.getElementById("formCarrera").addEventListener("submit", guardarCarrera);
 document.getElementById("cuerpoTablaCarreras").addEventListener("click", (evento) => {
@@ -674,18 +694,10 @@ document.querySelectorAll("[data-cerrar-dialog]").forEach((boton) => {
 });
 document.getElementById("cerrarDetalle").addEventListener("click", () => detalleDialog.close());
 document.getElementById("btnAprobarDetalle").addEventListener("click", (evento) => {
-  if (solicitudSeleccionada) cambiarEstadoSolicitud(
-    Number(solicitudSeleccionada.id_solicitud),
-    "Aprobada",
-    evento.currentTarget
-  );
+  if (solicitudSeleccionada) cambiarEstadoSolicitud(solicitudSeleccionada, "Aprobada", evento.currentTarget);
 });
 document.getElementById("btnRechazarDetalle").addEventListener("click", (evento) => {
-  if (solicitudSeleccionada) cambiarEstadoSolicitud(
-    Number(solicitudSeleccionada.id_solicitud),
-    "Rechazada",
-    evento.currentTarget
-  );
+  if (solicitudSeleccionada) cambiarEstadoSolicitud(solicitudSeleccionada, "Rechazada", evento.currentTarget);
 });
 formularioConfiguracion.addEventListener("submit", guardarConfiguracionSitio);
 

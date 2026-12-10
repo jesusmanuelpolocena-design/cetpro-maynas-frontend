@@ -1464,6 +1464,36 @@ body {
     border-color: #D7B044;
 }
 
+.acciones-solicitud-tabla {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.btn-accion-solicitud {
+    padding: 0.4rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-accion-solicitud.aprobar {
+    color: #14213D;
+    background: #E6C45B;
+}
+
+.btn-accion-solicitud.rechazar {
+    color: #FEE2E2;
+    background: #7F1D1D;
+}
+
+.btn-accion-solicitud:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
 .dashboard-personal .tabla-solicitudes tbody tr td[colspan] {
     padding: 1.5rem;
     color: #A8B5C9;
