@@ -82,16 +82,16 @@ function renderizarSolicitudes(filtro = "") {
           </div>
         `;
     fila.innerHTML = `
-      <td>${escaparTexto(solicitud.codigo_seguimiento)}</td>
-      <td>${escaparTexto(formatearFecha(solicitud.fecha_solicitud))}</td>
-      <td>${escaparTexto(`${solicitud.apellidos || ""}, ${solicitud.nombres || ""}`)}</td>
-      <td>${escaparTexto(solicitud.correo)}</td>
-      <td>${escaparTexto(solicitud.telefono)}</td>
-      <td>${escaparTexto(solicitud.carrera)}</td>
-      <td>${escaparTexto(solicitud.modulo)}</td>
-      <td>${escaparTexto(solicitud.turno)}</td>
-      <td><span class="estado-solicitud ${solicitud.estado === "Aprobada" ? "aprobada" : solicitud.estado === "Rechazada" ? "rechazada" : ""}">${escaparTexto(solicitud.estado)}</span></td>
-      <td>${acciones}</td>
+      <td data-label="Código">${escaparTexto(solicitud.codigo_seguimiento)}</td>
+      <td data-label="Fecha">${escaparTexto(formatearFecha(solicitud.fecha_solicitud))}</td>
+      <td data-label="Apellidos y nombres">${escaparTexto(`${solicitud.apellidos || ""}, ${solicitud.nombres || ""}`)}</td>
+      <td data-label="Correo">${escaparTexto(solicitud.correo)}</td>
+      <td data-label="Celular">${escaparTexto(solicitud.telefono)}</td>
+      <td data-label="Especialidad">${escaparTexto(solicitud.carrera)}</td>
+      <td data-label="Módulo">${escaparTexto(solicitud.modulo)}</td>
+      <td data-label="Turno">${escaparTexto(solicitud.turno)}</td>
+      <td data-label="Estado"><span class="estado-solicitud ${solicitud.estado === "Aprobada" ? "aprobada" : solicitud.estado === "Rechazada" ? "rechazada" : ""}">${escaparTexto(solicitud.estado)}</span></td>
+      <td data-label="Acciones">${acciones}</td>
     `;
     cuerpoTabla.appendChild(fila);
   });
