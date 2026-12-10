@@ -3,14 +3,15 @@ const CLAVE_AUTORIZACION_PERSONAL = "cetpro_autorizacion_personal";
 
 const vistaSolicitudes = document.getElementById("vistaSolicitudes");
 const estadoSolicitudes = document.getElementById("estadoSolicitudes");
-const bienvenida = document.getElementById("bienvenidaPersonal");
 const btnCerrarSesion = document.getElementById("btnCerrarSesion");
 const buscarSolicitud = document.getElementById("buscarSolicitud");
 const cuerpoTabla = document.getElementById("cuerpoTablaSolicitudes");
 const formularioConfiguracion = document.getElementById("formConfiguracionSitio");
 const btnGuardarConfiguracion = document.getElementById("btnGuardarConfiguracion");
+const detalleDialog = document.getElementById("detalleSolicitud");
 const autorizacion = sessionStorage.getItem(CLAVE_AUTORIZACION_PERSONAL);
 let solicitudes = [];
+let solicitudSeleccionada = null;
 
 function escaparTexto(texto) {
   const div = document.createElement("div");
@@ -32,12 +33,6 @@ function mostrarMensaje(elemento, texto, tipo = "error") {
 
 function actualizarResumen() {
   document.getElementById("totalSolicitudes").textContent = solicitudes.length;
-  document.getElementById("pendientesSolicitudes").textContent = solicitudes.filter(
-    (solicitud) => !["Aprobada", "Rechazada", "Cerrada"].includes(solicitud.estado)
-  ).length;
-  document.getElementById("aprobadasSolicitudes").textContent = solicitudes.filter(
-    (solicitud) => solicitud.estado === "Aprobada"
-  ).length;
 }
 
 function renderizarSolicitudes(filtro = "") {
@@ -57,11 +52,13 @@ function renderizarSolicitudes(filtro = "") {
   );
 
   cuerpoTabla.innerHTML = "";
+  document.getElementById("cantidadFiltrada").textContent =
+    `${filtradas.length} solicitud${filtradas.length === 1 ? "" : "es"}`;
 
   if (filtradas.length === 0) {
     const fila = document.createElement("tr");
     const celda = document.createElement("td");
-    celda.colSpan = 10;
+    celda.colSpan = 7;
     celda.textContent = termino
       ? "No se encontraron solicitudes con esa búsqueda."
       : "Todavía no hay solicitudes de inscripción.";
@@ -72,29 +69,44 @@ function renderizarSolicitudes(filtro = "") {
 
   filtradas.forEach((solicitud) => {
     const fila = document.createElement("tr");
-    const resuelta = ["Aprobada", "Rechazada", "Cerrada"].includes(solicitud.estado);
-    const acciones = resuelta
-      ? '<span class="sin-acciones">Resuelta</span>'
-      : `
-          <div class="acciones-solicitud">
-            <button type="button" class="accion-aprobar" data-estado="Aprobada" data-id="${Number(solicitud.id_solicitud)}">Aceptar</button>
-            <button type="button" class="accion-rechazar" data-estado="Rechazada" data-id="${Number(solicitud.id_solicitud)}">Rechazar</button>
-          </div>
-        `;
     fila.innerHTML = `
       <td data-label="Código">${escaparTexto(solicitud.codigo_seguimiento)}</td>
-      <td data-label="Fecha">${escaparTexto(formatearFecha(solicitud.fecha_solicitud))}</td>
-      <td data-label="Apellidos y nombres">${escaparTexto(`${solicitud.apellidos || ""}, ${solicitud.nombres || ""}`)}</td>
-      <td data-label="Correo">${escaparTexto(solicitud.correo)}</td>
-      <td data-label="Celular">${escaparTexto(solicitud.telefono)}</td>
+      <td data-label="Estudiante">${escaparTexto(`${solicitud.apellidos || ""}, ${solicitud.nombres || ""}`)}</td>
       <td data-label="Especialidad">${escaparTexto(solicitud.carrera)}</td>
       <td data-label="Módulo">${escaparTexto(solicitud.modulo)}</td>
-      <td data-label="Turno">${escaparTexto(solicitud.turno)}</td>
+      <td data-label="Turno">${escaparTexto(String(solicitud.turno || "").split(" (")[0])}</td>
       <td data-label="Estado"><span class="estado-solicitud ${solicitud.estado === "Aprobada" ? "aprobada" : solicitud.estado === "Rechazada" ? "rechazada" : ""}">${escaparTexto(solicitud.estado)}</span></td>
-      <td data-label="Acciones">${acciones}</td>
+      <td data-label="Detalle"><button type="button" class="btn-ver-detalle" data-id="${Number(solicitud.id_solicitud)}">Ver detalle</button></td>
     `;
     cuerpoTabla.appendChild(fila);
   });
+}
+
+function mostrarDetalleSolicitud(idSolicitud) {
+  const solicitud = solicitudes.find((item) => Number(item.id_solicitud) === idSolicitud);
+  if (!solicitud) return;
+  solicitudSeleccionada = solicitud;
+
+  const datos = {
+    detalleCodigo: solicitud.codigo_seguimiento,
+    detalleEstudiante: `${solicitud.apellidos || ""}, ${solicitud.nombres || ""}`,
+    detalleCorreo: solicitud.correo,
+    detalleCelular: solicitud.telefono,
+    detalleEspecialidad: solicitud.carrera,
+    detalleModulo: solicitud.modulo,
+    detalleTurno: solicitud.turno,
+    detalleFecha: formatearFecha(solicitud.fecha_solicitud),
+    detalleEstado: solicitud.estado
+  };
+  Object.entries(datos).forEach(([id, valor]) => {
+    document.getElementById(id).textContent = valor || "-";
+  });
+
+  const resuelta = ["Aprobada", "Rechazada", "Cerrada"].includes(solicitud.estado);
+  document.getElementById("btnAprobarDetalle").hidden = resuelta;
+  document.getElementById("btnRechazarDetalle").hidden = resuelta;
+  document.getElementById("mensajeDetalle").hidden = true;
+  detalleDialog.showModal();
 }
 
 async function cargarSolicitudes() {
@@ -129,15 +141,39 @@ async function cargarSolicitudes() {
     }
 
     solicitudes = resultado;
-    bienvenida.textContent = `${solicitudes.length} solicitud(es) recibida(s).`;
     estadoSolicitudes.hidden = true;
     vistaSolicitudes.hidden = false;
     actualizarResumen();
     renderizarSolicitudes(buscarSolicitud.value);
+    cargarResumenOferta();
   } catch (error) {
     estadoSolicitudes.textContent = error instanceof TypeError
       ? "No se pudo conectar con la API. Despliega la versión actualizada del backend e inténtalo nuevamente."
       : error.message || "No se pudieron cargar las solicitudes.";
+  }
+}
+
+async function cargarResumenOferta() {
+  try {
+    const respuesta = await fetch(`${API_URL}/api/carreras`);
+    const carreras = await respuesta.json();
+    if (!respuesta.ok || !Array.isArray(carreras)) {
+      throw new Error(carreras.error || `El servidor respondió HTTP ${respuesta.status}.`);
+    }
+
+    document.getElementById("totalCarreras").textContent = carreras.length;
+    const vacantes = carreras.reduce(
+      (total, carrera) => total + (carrera.turnos || []).reduce(
+        (subtotal, turno) => subtotal + Math.max(0, Number(turno.vacantes) || 0),
+        0
+      ),
+      0
+    );
+    document.getElementById("totalVacantes").textContent = vacantes;
+  } catch (error) {
+    console.error("No se pudo cargar el resumen de carreras y vacantes:", error);
+    document.getElementById("totalCarreras").textContent = "—";
+    document.getElementById("totalVacantes").textContent = "—";
   }
 }
 
@@ -246,6 +282,8 @@ async function cambiarEstadoSolicitud(idSolicitud, estado, boton) {
     if (solicitud) solicitud.estado = resultado.estado;
     actualizarResumen();
     renderizarSolicitudes(buscarSolicitud.value);
+    detalleDialog.close();
+    solicitudSeleccionada = null;
     mostrarMensaje(mensaje, resultado.mensaje, "exito");
   } catch (error) {
     mostrarMensaje(
@@ -261,22 +299,39 @@ function cerrarSesion() {
   window.location.replace("panel-personal.html");
 }
 
-document.querySelectorAll(".pestana-personal").forEach((pestana) => {
-  pestana.addEventListener("click", () => {
-    document.querySelectorAll(".pestana-personal").forEach((elemento) => elemento.classList.remove("activa"));
-    document.querySelectorAll("#panelSolicitudes, #panelContenido").forEach((panel) => {
-      panel.hidden = panel.id !== pestana.dataset.panel;
+document.querySelectorAll(".dashboard-nav [data-panel]").forEach((enlace) => {
+  enlace.addEventListener("click", (evento) => {
+    evento.preventDefault();
+    document.querySelectorAll(".dashboard-nav [data-panel]").forEach((elemento) => {
+      elemento.classList.toggle("activo", elemento === enlace);
     });
-    pestana.classList.add("activa");
+    document.querySelectorAll("#panelSolicitudes, #panelContenido").forEach((panel) => {
+      panel.hidden = panel.id !== enlace.dataset.panel;
+    });
   });
 });
 
 btnCerrarSesion.addEventListener("click", cerrarSesion);
 buscarSolicitud.addEventListener("input", (evento) => renderizarSolicitudes(evento.target.value));
 cuerpoTabla.addEventListener("click", (evento) => {
-  const boton = evento.target.closest("button[data-estado]");
+  const boton = evento.target.closest("button[data-id]");
   if (!boton) return;
-  cambiarEstadoSolicitud(Number(boton.dataset.id), boton.dataset.estado, boton);
+  mostrarDetalleSolicitud(Number(boton.dataset.id));
+});
+document.getElementById("cerrarDetalle").addEventListener("click", () => detalleDialog.close());
+document.getElementById("btnAprobarDetalle").addEventListener("click", (evento) => {
+  if (solicitudSeleccionada) cambiarEstadoSolicitud(
+    Number(solicitudSeleccionada.id_solicitud),
+    "Aprobada",
+    evento.currentTarget
+  );
+});
+document.getElementById("btnRechazarDetalle").addEventListener("click", (evento) => {
+  if (solicitudSeleccionada) cambiarEstadoSolicitud(
+    Number(solicitudSeleccionada.id_solicitud),
+    "Rechazada",
+    evento.currentTarget
+  );
 });
 formularioConfiguracion.addEventListener("submit", guardarConfiguracionSitio);
 

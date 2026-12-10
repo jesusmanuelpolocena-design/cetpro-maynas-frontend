@@ -3,123 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solicitudes de Inscripción | CETPRO MAYNAS</title>
+  <title>Solicitudes de Matrícula | CETPRO MAYNAS</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <header class="navbar">
-    <div class="topbar-contenido">
-      <a href="index.html" class="marca-cetpro">
-        <img src="img/lg-maynas.png" alt="Logo CETPRO Maynas" class="logo-cetpro" />
-        <div class="marca-texto">
-          <strong>CETPRO MAYNAS</strong>
-          <span>Panel de Personal Autorizado</span>
-        </div>
+<body class="dashboard-personal">
+  <p id="estadoSolicitudes" class="dashboard-loading" role="status">Cargando panel de gestión...</p>
+
+  <div id="vistaSolicitudes" class="dashboard-shell" hidden>
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="dashboard-brand">
+        <img src="img/lg-maynas.png" alt="Logo CETPRO Maynas" />
+        <span><strong>CETPRO MAYNAS</strong><small>Panel administrativo</small></span>
       </a>
-      <nav>
-        <ul class="nav-links">
-          <li><a href="index.html">Inicio</a></li>
-          <li><a href="docentes.html">Docentes</a></li>
-          <li><a href="matricula.html" class="btn-dorado">Automatrícula</a></li>
-        </ul>
+
+      <nav class="dashboard-nav" aria-label="Navegación administrativa">
+        <a href="index.html"><span aria-hidden="true">⌂</span> Inicio</a>
+        <a href="#solicitudes" class="activo" data-panel="panelSolicitudes"><span aria-hidden="true">▤</span> Solicitudes de Matrícula</a>
+        <a href="carreras.html"><span aria-hidden="true">▱</span> Carreras y Módulos</a>
+        <a href="carreras.html"><span aria-hidden="true">▦</span> Turnos y Vacantes</a>
+        <a href="docentes.html"><span aria-hidden="true">♧</span> Docentes</a>
+        <a href="#contenido" data-panel="panelContenido"><span aria-hidden="true">⚙</span> Fechas y Anuncios</a>
       </nav>
+
+      <button type="button" id="btnCerrarSesion" class="dashboard-logout"><span aria-hidden="true">⇥</span> Cerrar sesión</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <label class="dashboard-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" id="buscarSolicitud" placeholder="Buscar solicitudes..." aria-label="Buscar solicitudes" />
+        </label>
+        <div class="dashboard-user">
+          <span id="bienvenidaPersonal">Personal administrativo</span>
+          <span class="dashboard-avatar" aria-hidden="true">P</span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <section id="panelSolicitudes" class="dashboard-panel">
+          <div class="dashboard-heading">
+            <div>
+              <p class="dashboard-eyebrow">GESTIÓN ACADÉMICA</p>
+              <h1>Solicitudes de Matrícula</h1>
+              <p>Revisa y gestiona las solicitudes recibidas.</p>
+            </div>
+          </div>
+
+          <div class="dashboard-stats" aria-label="Resumen institucional">
+            <article class="dashboard-stat">
+              <span class="stat-icon" aria-hidden="true">▤</span>
+              <span><small>Solicitudes Recibidas</small><strong id="totalSolicitudes">0</strong></span>
+            </article>
+            <article class="dashboard-stat">
+              <span class="stat-icon" aria-hidden="true">▱</span>
+              <span><small>Carreras Publicadas</small><strong id="totalCarreras">—</strong></span>
+            </article>
+            <article class="dashboard-stat">
+              <span class="stat-icon" aria-hidden="true">▦</span>
+              <span><small>Vacantes Disponibles</small><strong id="totalVacantes">—</strong></span>
+            </article>
+          </div>
+
+          <p id="mensajeGestion" class="mensaje-gestion" role="status" hidden></p>
+
+          <div class="dashboard-table-card">
+            <div class="dashboard-table-heading">
+              <h2>Solicitudes recibidas</h2>
+              <span id="cantidadFiltrada"></span>
+            </div>
+            <div class="tabla-solicitudes-contenedor">
+              <table class="tabla-seguimiento tabla-solicitudes">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Estudiante</th>
+                    <th>Especialidad</th>
+                    <th>Módulo</th>
+                    <th>Turno</th>
+                    <th>Estado</th>
+                    <th>Detalle</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoTablaSolicitudes"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelContenido" class="dashboard-panel dashboard-configuracion" hidden>
+          <div class="dashboard-heading">
+            <div>
+              <p class="dashboard-eyebrow">CONTENIDO DEL SITIO</p>
+              <h1>Fechas y Anuncios</h1>
+              <p>Actualiza la convocatoria y los avisos que verá el público.</p>
+            </div>
+          </div>
+          <form id="formConfiguracionSitio" class="dashboard-config-card">
+            <div class="formulario-fechas">
+              <div class="form-grupo">
+                <label for="fechaInicioMatricula">Inicio de inscripciones</label>
+                <input type="date" id="fechaInicioMatricula" />
+              </div>
+              <div class="form-grupo">
+                <label for="fechaFinMatricula">Cierre de inscripciones</label>
+                <input type="date" id="fechaFinMatricula" />
+              </div>
+            </div>
+            <div class="form-grupo">
+              <label for="tituloAnuncio">Título del anuncio</label>
+              <input type="text" id="tituloAnuncio" maxlength="120" placeholder="Ej. Matrículas abiertas" />
+            </div>
+            <div class="form-grupo">
+              <label for="contenidoAnuncio">Mensaje del anuncio</label>
+              <textarea id="contenidoAnuncio" rows="5" maxlength="2000" placeholder="Escribe aquí la información que verá el público."></textarea>
+            </div>
+            <label class="activar-anuncio">
+              <input type="checkbox" id="anuncioActivo" />
+              Publicar este anuncio en la página principal
+            </label>
+            <p id="mensajeConfiguracion" class="mensaje-gestion" role="status" hidden></p>
+            <button type="submit" id="btnGuardarConfiguracion" class="btn-dorado">Guardar cambios</button>
+          </form>
+        </section>
+      </main>
     </div>
-  </header>
+  </div>
 
-  <main class="contenedor">
-    <p id="estadoSolicitudes" class="subtitulo-seccion" role="status">Cargando solicitudes...</p>
-
-    <section id="vistaSolicitudes" hidden>
-      <div class="encabezado-seccion">
-        <div>
-          <h2 class="titulo-seccion">Panel de gestión</h2>
-          <p id="bienvenidaPersonal" class="subtitulo-seccion"></p>
-        </div>
-        <button type="button" id="btnCerrarSesion" class="btn-azul">Cerrar sesión</button>
+  <dialog id="detalleSolicitud" class="detalle-solicitud-dialog">
+    <div class="detalle-solicitud-cabecera">
+      <div>
+        <p class="dashboard-eyebrow">DETALLE DE SOLICITUD</p>
+        <h2 id="detalleCodigo"></h2>
       </div>
-
-      <nav class="pestanas-personal" aria-label="Secciones de gestión">
-        <button type="button" class="pestana-personal activa" data-panel="panelSolicitudes">Solicitudes de matrícula</button>
-        <button type="button" class="pestana-personal" data-panel="panelContenido">Fechas y anuncios del sitio</button>
-      </nav>
-
-      <section id="panelSolicitudes">
-        <div class="resumen-solicitudes" aria-label="Resumen de solicitudes">
-          <article class="resumen-solicitud">
-            <span>Recibidas</span>
-            <strong id="totalSolicitudes">0</strong>
-          </article>
-          <article class="resumen-solicitud">
-            <span>Pendientes</span>
-            <strong id="pendientesSolicitudes">0</strong>
-          </article>
-          <article class="resumen-solicitud">
-            <span>Aprobadas</span>
-            <strong id="aprobadasSolicitudes">0</strong>
-          </article>
-        </div>
-
-        <p id="mensajeGestion" class="mensaje-gestion" role="status" hidden></p>
-        <div class="form-grupo">
-          <label for="buscarSolicitud">Buscar solicitud</label>
-          <input type="search" id="buscarSolicitud" placeholder="Filtra por código, nombre, correo o especialidad..." />
-        </div>
-
-        <div class="tabla-solicitudes-contenedor">
-          <table class="tabla-seguimiento tabla-solicitudes">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Fecha</th>
-                <th>Apellidos y nombres</th>
-                <th>Correo</th>
-                <th>Celular</th>
-                <th>Especialidad</th>
-                <th>Módulo</th>
-                <th>Turno</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="cuerpoTablaSolicitudes"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="panelContenido" class="gestion-contenido" hidden>
-        <h2 class="titulo-seccion">Contenido y fechas de matrícula</h2>
-        <p class="subtitulo-seccion">Los cambios se mostrarán en la página pública. Si dejas las fechas vacías, las inscripciones no tendrán restricción de fechas.</p>
-
-        <form id="formConfiguracionSitio">
-          <div class="formulario-fechas">
-            <div class="form-grupo">
-              <label for="fechaInicioMatricula">Inicio de inscripciones</label>
-              <input type="date" id="fechaInicioMatricula" />
-            </div>
-            <div class="form-grupo">
-              <label for="fechaFinMatricula">Cierre de inscripciones</label>
-              <input type="date" id="fechaFinMatricula" />
-            </div>
-          </div>
-
-          <div class="form-grupo">
-            <label for="tituloAnuncio">Título del anuncio</label>
-            <input type="text" id="tituloAnuncio" maxlength="120" placeholder="Ej. Matrículas abiertas" />
-          </div>
-          <div class="form-grupo">
-            <label for="contenidoAnuncio">Mensaje del anuncio</label>
-            <textarea id="contenidoAnuncio" rows="5" maxlength="2000" placeholder="Escribe aquí la información que verá el público."></textarea>
-          </div>
-          <label class="activar-anuncio">
-            <input type="checkbox" id="anuncioActivo" />
-            Publicar este anuncio en la página principal
-          </label>
-          <p id="mensajeConfiguracion" class="mensaje-gestion" role="status" hidden></p>
-          <button type="submit" id="btnGuardarConfiguracion" class="btn-dorado">Guardar cambios</button>
-        </form>
-      </section>
-    </section>
-  </main>
+      <button type="button" id="cerrarDetalle" class="detalle-cerrar" aria-label="Cerrar detalle">×</button>
+    </div>
+    <dl class="detalle-solicitud-datos">
+      <div><dt>Estudiante</dt><dd id="detalleEstudiante"></dd></div>
+      <div><dt>Correo</dt><dd id="detalleCorreo"></dd></div>
+      <div><dt>Celular</dt><dd id="detalleCelular"></dd></div>
+      <div><dt>Especialidad</dt><dd id="detalleEspecialidad"></dd></div>
+      <div><dt>Módulo</dt><dd id="detalleModulo"></dd></div>
+      <div><dt>Turno</dt><dd id="detalleTurno"></dd></div>
+      <div><dt>Fecha de solicitud</dt><dd id="detalleFecha"></dd></div>
+      <div><dt>Estado</dt><dd id="detalleEstado"></dd></div>
+    </dl>
+    <p id="mensajeDetalle" class="mensaje-gestion" role="status" hidden></p>
+    <div class="detalle-solicitud-acciones">
+      <button type="button" id="btnRechazarDetalle" class="accion-rechazar">Rechazar</button>
+      <button type="button" id="btnAprobarDetalle" class="accion-aprobar">Aceptar solicitud</button>
+    </div>
+  </dialog>
 
   <script src="solicitudes-personal.js"></script>
 </body>
