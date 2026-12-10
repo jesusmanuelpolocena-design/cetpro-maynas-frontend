@@ -1474,6 +1474,108 @@ body {
     max-width: 900px;
 }
 
+.dashboard-gestion-catalogo {
+    min-width: 0;
+}
+
+.dashboard-gestion-catalogo .dashboard-heading {
+    gap: 1rem;
+}
+
+.dashboard-gestion-catalogo .dashboard-heading .btn-dorado {
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.acciones-catalogo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.acciones-catalogo button {
+    padding: 0.4rem 0.5rem;
+    color: #E2E8F0;
+    background: #334155;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 5px;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.acciones-catalogo button:hover {
+    color: #F4D36E;
+    border-color: #D7B044;
+}
+
+.dashboard-editor-dialog {
+    width: min(840px, calc(100% - 32px));
+    max-height: min(92vh, 900px);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    color: #E2E8F0;
+    background: #1D293D;
+    border: 1px solid rgba(215, 176, 68, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.dashboard-editor-dialog::backdrop {
+    background: rgba(3, 10, 25, 0.78);
+    backdrop-filter: blur(3px);
+}
+
+.dashboard-editor-form {
+    padding: clamp(1rem, 3vw, 1.6rem);
+}
+
+.dashboard-editor-form h2 {
+    margin: 0;
+    color: #F8FAFC;
+    font-size: 1.35rem;
+}
+
+.editor-campos-dos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+}
+
+.dashboard-editor-form .form-grupo label {
+    color: #E2E8F0;
+}
+
+.dashboard-editor-form .form-grupo input,
+.dashboard-editor-form .form-grupo select,
+.dashboard-editor-form .form-grupo textarea {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    color: #1E293B;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.dashboard-editor-form .form-grupo textarea {
+    resize: vertical;
+}
+
+.dashboard-editor-form .detalle-solicitud-acciones .accion-aprobar {
+    color: #14213D;
+    background: #E6C45B;
+}
+
+.dashboard-editor-form .detalle-solicitud-acciones .accion-rechazar {
+    color: #F8FAFC;
+    background: #475569;
+}
+
 .dashboard-config-card {
     padding: clamp(1rem, 3vw, 1.5rem);
     background: #202D42;
@@ -1844,8 +1946,14 @@ body {
     }
 
     .dashboard-configuracion .formulario-fechas,
-    .detalle-solicitud-datos {
+    .detalle-solicitud-datos,
+    .editor-campos-dos {
         grid-template-columns: 1fr;
+    }
+
+    .dashboard-gestion-catalogo .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
 
@@ -1895,6 +2003,10 @@ body {
     }
 
     .dashboard-personal .tabla-solicitudes tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    .dashboard-personal .tabla-catalogo tbody td:last-child {
         grid-column: 1 / -1;
     }
 }

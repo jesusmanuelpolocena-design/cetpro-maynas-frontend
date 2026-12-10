@@ -19,9 +19,9 @@
       <nav class="dashboard-nav" aria-label="Navegación administrativa">
         <a href="index.html"><span aria-hidden="true">⌂</span> Inicio</a>
         <a href="#solicitudes" class="activo" data-panel="panelSolicitudes"><span aria-hidden="true">▤</span> Solicitudes de Matrícula</a>
-        <a href="carreras.html"><span aria-hidden="true">▱</span> Carreras y Módulos</a>
-        <a href="carreras.html"><span aria-hidden="true">▦</span> Turnos y Vacantes</a>
-        <a href="docentes.html"><span aria-hidden="true">♧</span> Docentes</a>
+        <a href="#carreras" data-panel="panelCarreras"><span aria-hidden="true">▱</span> Carreras y Módulos</a>
+        <a href="#carreras" data-panel="panelCarreras"><span aria-hidden="true">▦</span> Turnos y Vacantes</a>
+        <a href="#docentes" data-panel="panelDocentes"><span aria-hidden="true">♧</span> Docentes</a>
         <a href="#contenido" data-panel="panelContenido"><span aria-hidden="true">⚙</span> Fechas y Anuncios</a>
       </nav>
 
@@ -32,7 +32,7 @@
       <header class="dashboard-topbar">
         <label class="dashboard-search">
           <span aria-hidden="true">⌕</span>
-          <input type="search" id="buscarSolicitud" placeholder="Buscar solicitudes..." aria-label="Buscar solicitudes" />
+          <input type="search" id="buscarSolicitud" placeholder="Buscar en esta sección..." aria-label="Buscar en esta sección" />
         </label>
         <div class="dashboard-user">
           <span id="bienvenidaPersonal">Personal administrativo</span>
@@ -91,6 +91,46 @@
           </div>
         </section>
 
+        <section id="panelCarreras" class="dashboard-panel dashboard-gestion-catalogo" hidden>
+          <div class="dashboard-heading">
+            <div>
+              <p class="dashboard-eyebrow">OFERTA FORMATIVA</p>
+              <h1>Carreras y Módulos</h1>
+              <p>Añade, modifica, publica o retira carreras, módulos, turnos y vacantes.</p>
+            </div>
+            <button type="button" id="btnNuevaCarrera" class="btn-dorado">+ Añadir carrera</button>
+          </div>
+          <p id="mensajeCarreras" class="mensaje-gestion" role="status" hidden></p>
+          <div class="dashboard-table-card">
+            <div class="tabla-solicitudes-contenedor">
+              <table class="tabla-seguimiento tabla-solicitudes tabla-catalogo">
+                <thead><tr><th>Carrera</th><th>Ciclo</th><th>Duración</th><th>Turnos / vacantes</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="cuerpoTablaCarreras"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelDocentes" class="dashboard-panel dashboard-gestion-catalogo" hidden>
+          <div class="dashboard-heading">
+            <div>
+              <p class="dashboard-eyebrow">EQUIPO INSTITUCIONAL</p>
+              <h1>Docentes y Personal</h1>
+              <p>Administra los nombres, cargos, especialidades y turnos publicados.</p>
+            </div>
+            <button type="button" id="btnNuevoDocente" class="btn-dorado">+ Añadir persona</button>
+          </div>
+          <p id="mensajeDocentes" class="mensaje-gestion" role="status" hidden></p>
+          <div class="dashboard-table-card">
+            <div class="tabla-solicitudes-contenedor">
+              <table class="tabla-seguimiento tabla-solicitudes tabla-catalogo">
+                <thead><tr><th>Nombre</th><th>Cargo</th><th>Especialidad</th><th>Turno</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="cuerpoTablaDocentes"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <section id="panelContenido" class="dashboard-panel dashboard-configuracion" hidden>
           <div class="dashboard-heading">
             <div>
@@ -129,6 +169,52 @@
       </main>
     </div>
   </div>
+
+  <dialog id="dialogCarrera" class="dashboard-editor-dialog">
+    <form id="formCarrera" class="dashboard-editor-form">
+      <div class="detalle-solicitud-cabecera">
+        <div><p class="dashboard-eyebrow">CATÁLOGO ACADÉMICO</p><h2 id="tituloDialogCarrera">Añadir carrera</h2></div>
+        <button type="button" class="detalle-cerrar" data-cerrar-dialog="dialogCarrera" aria-label="Cerrar">×</button>
+      </div>
+      <input type="hidden" id="idCarrera" />
+      <div class="editor-campos-dos">
+        <div class="form-grupo"><label for="nombreCarrera">Nombre</label><input id="nombreCarrera" maxlength="120" required /></div>
+        <div class="form-grupo"><label for="cicloCarrera">Ciclo</label><select id="cicloCarrera" required><option value="TECNICO">Técnico</option><option value="AUXILIAR TECNICO">Auxiliar Técnico</option></select></div>
+        <div class="form-grupo"><label for="duracionCarrera">Duración</label><input id="duracionCarrera" maxlength="50" placeholder="Ej. 2 años (4 módulos)" required /></div>
+        <div class="form-grupo"><label for="modalidadCarrera">Modalidad</label><input id="modalidadCarrera" maxlength="50" value="Presencial" required /></div>
+      </div>
+      <div class="form-grupo"><label for="descripcionCarrera">Descripción</label><textarea id="descripcionCarrera" rows="3" maxlength="5000" required></textarea></div>
+      <div class="form-grupo"><label for="certificacionCarrera">Certificación</label><input id="certificacionCarrera" maxlength="250" /></div>
+      <div class="editor-campos-dos">
+        <div class="form-grupo"><label for="requisitosCarrera">Requisitos</label><textarea id="requisitosCarrera" rows="3" maxlength="5000" required></textarea></div>
+        <div class="form-grupo"><label for="perfilCarrera">Perfil de egreso</label><textarea id="perfilCarrera" rows="3" maxlength="5000" required></textarea></div>
+      </div>
+      <div class="form-grupo"><label for="modulosCarrera">Módulos (uno por línea)</label><textarea id="modulosCarrera" rows="4" maxlength="5000" placeholder="MÓDULO I: ...&#10;MÓDULO II: ..." required></textarea></div>
+      <div class="form-grupo"><label for="turnosCarrera">Turnos y vacantes (uno por línea, separados por |)</label><textarea id="turnosCarrera" rows="3" placeholder="Mañana (7:30 - 12:30) | 25&#10;Tarde (14:00 - 18:30) | 25"></textarea></div>
+      <div class="form-grupo"><label for="estadoCarrera">Publicación</label><select id="estadoCarrera"><option value="publicada">Publicada</option><option value="inactiva">Retirada del sitio</option></select></div>
+      <p id="errorFormularioCarrera" class="mensaje-gestion" role="alert" hidden></p>
+      <div class="detalle-solicitud-acciones"><button type="button" class="accion-rechazar" data-cerrar-dialog="dialogCarrera">Cancelar</button><button type="submit" id="btnGuardarCarrera" class="accion-aprobar">Guardar carrera</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogDocente" class="dashboard-editor-dialog">
+    <form id="formDocente" class="dashboard-editor-form">
+      <div class="detalle-solicitud-cabecera">
+        <div><p class="dashboard-eyebrow">EQUIPO INSTITUCIONAL</p><h2 id="tituloDialogDocente">Añadir persona</h2></div>
+        <button type="button" class="detalle-cerrar" data-cerrar-dialog="dialogDocente" aria-label="Cerrar">×</button>
+      </div>
+      <input type="hidden" id="idDocente" />
+      <div class="form-grupo"><label for="nombreDocente">Nombre completo</label><input id="nombreDocente" maxlength="150" required /></div>
+      <div class="editor-campos-dos">
+        <div class="form-grupo"><label for="cargoDocente">Cargo</label><input id="cargoDocente" maxlength="100" placeholder="Docente, Administrativo..." required /></div>
+        <div class="form-grupo"><label for="turnoDocente">Turno</label><select id="turnoDocente"><option value="">Sin turno asignado</option><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>
+      </div>
+      <div class="form-grupo"><label for="especialidadDocente">Especialidad o área</label><input id="especialidadDocente" maxlength="180" required /></div>
+      <label class="activar-anuncio"><input type="checkbox" id="activoDocente" checked /> Publicar en la plana docente</label>
+      <p id="errorFormularioDocente" class="mensaje-gestion" role="alert" hidden></p>
+      <div class="detalle-solicitud-acciones"><button type="button" class="accion-rechazar" data-cerrar-dialog="dialogDocente">Cancelar</button><button type="submit" id="btnGuardarDocente" class="accion-aprobar">Guardar persona</button></div>
+    </form>
+  </dialog>
 
   <dialog id="detalleSolicitud" class="detalle-solicitud-dialog">
     <div class="detalle-solicitud-cabecera">

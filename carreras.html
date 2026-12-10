@@ -343,12 +343,12 @@
     <div class="encabezado-seccion">
       <div>
         <h1>Oferta Formativa 2026</h1>
-        <p>Consulta las 13 especialidades técnicas, su ciclo y turnos disponibles. Selecciona una carrera para ver su información.</p>
+        <p>Consulta las especialidades disponibles, su ciclo y turnos. Selecciona una carrera para ver su información.</p>
       </div>
       <a href="matricula.html" class="btn-dorado">+ Matricularme</a>
     </div>
 
-    <div id="grid-carreras" class="grid-tarjetas"></div>
+    <div id="contenedor-carreras" class="grid-tarjetas"></div>
   </main>
 
   <footer class="footer-cetpro">
@@ -373,7 +373,7 @@
       <p id="modal-descripcion" class="modal-descripcion"></p>
 
       <div class="modal-datos">
-        <p><strong>Turnos:</strong><span id="modal-turnos"></span></p>
+        <div><strong>Turnos:</strong><ul id="modal-turnos"></ul></div>
         <p><strong>Duración:</strong><span id="modal-duracion"></span></p>
         <p><strong>Modalidad:</strong><span id="modal-modalidad"></span></p>
         <p><strong>Certificación:</strong><span id="modal-certificacion"></span></p>
@@ -675,5 +675,6 @@
 
     document.addEventListener("DOMContentLoaded", cargarCarreras);
   </script>
+  <script src="app.js"></script>
 </body>
 </html>

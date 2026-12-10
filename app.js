@@ -76,6 +76,12 @@ function setHtmlSeguro(id, html) {
     if (el) el.innerHTML = html ?? '';
 }
 
+function escaparHtml(texto) {
+    const el = document.createElement('div');
+    el.textContent = texto ?? '';
+    return el.innerHTML;
+}
+
 // Asigna la imagen correspondiente a cada especialidad según su nombre o ID
 function obtenerImagenCarrera(carrera) {
     const texto = `${carrera.id_carrera || ""} ${carrera.id || ""} ${carrera.nombre || carrera.titulo || ""}`.toLowerCase();
@@ -157,20 +163,22 @@ async function cargarCarrerasPublicas() {
         const carrerasApi = await res.json();
         clearTimeout(temporizador);
 
-        if (Array.isArray(carrerasApi) && carrerasApi.length > 0) {
-            catalogoCarreras = catalogoCarrerasRespaldo.map(respaldo => {
-                const carreraApi = carrerasApi.find(c =>
-                    Number(c.id_carrera) === respaldo.id_carrera ||
-                    (c.nombre || '').toLowerCase().trim() === respaldo.nombre.toLowerCase().trim()
-                );
-                return carreraApi ? { ...respaldo, ...carreraApi } : respaldo;
-            });
-        } else {
-            catalogoCarreras = catalogoCarrerasRespaldo;
-        }
+        if (!Array.isArray(carrerasApi)) throw new Error('El servidor devolvió un catálogo no válido.');
+        catalogoCarreras = carrerasApi.map(carreraApi => {
+            const respaldo = catalogoCarrerasRespaldo.find(c =>
+                Number(c.id_carrera) === Number(carreraApi.id_carrera) ||
+                c.nombre.toLowerCase().trim() === (carreraApi.nombre || '').toLowerCase().trim()
+            );
+            return respaldo ? { ...respaldo, ...carreraApi } : carreraApi;
+        });
     } catch (error) {
         console.error('Error al cargar carreras:', error);
         catalogoCarreras = catalogoCarrerasRespaldo;
+    }
+
+    if (catalogoCarreras.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center;">No hay carreras publicadas en este momento.</p>';
+        return;
     }
 
     contenedor.innerHTML = catalogoCarreras.map(c => {
@@ -179,19 +187,19 @@ async function cargarCarrerasPublicas() {
             <div class="card">
                 <img
                     src="${rutaImagen}"
-                    alt="${c.nombre}"
+                alt="${escaparHtml(c.nombre)}"
                     class="card-imagen"
                     onerror="this.onerror=null; this.src='img/fachada-cetpro.jpeg';"
                 >
                 <div class="card-cuerpo">
-                    <span class="badge">${c.duracion || 'Duración por confirmar'}</span>
-                    <h3>${c.nombre}</h3>
+                <span class="badge">${escaparHtml(c.duracion || 'Duración por confirmar')}</span>
+                <h3>${escaparHtml(c.nombre)}</h3>
                     <p style="font-size: 0.95rem; color: var(--texto-secundario); margin-bottom: 0.6rem;">
-                        ${c.descripcion || 'Consulta los detalles de esta especialidad.'}
+                    ${escaparHtml(c.descripcion || 'Consulta los detalles de esta especialidad.')}
                     </p>
                 </div>
                 <div class="card-pie">
-                    <button class="btn-azul" onclick="verDetalleCarrera(${c.id_carrera})">
+                <button class="btn-azul" onclick="verDetalleCarrera(${Number(c.id_carrera)})">
                         Ver Requisitos y Horarios
                     </button>
                 </div>
@@ -206,14 +214,27 @@ function verDetalleCarrera(idCarrera) {
 
     const modal = obtenerModalCarrera();
 
+    setTextoSeguro('modal-siglas', carrera.nombre.split(/\s+/).slice(0, 2).map(parte => parte[0]).join('').toUpperCase());
+    setTextoSeguro('modal-ciclo', `CICLO: ${carrera.ciclo || 'Por confirmar'}`);
     setTextoSeguro('modal-titulo', carrera.nombre);
     setTextoSeguro('modal-duracion', `Duración: ${carrera.duracion}`);
     setTextoSeguro('modal-descripcion', carrera.descripcion);
+    setTextoSeguro('modal-modalidad', carrera.modalidad || 'Presencial');
+    setTextoSeguro('modal-certificacion', carrera.certificacion || '');
     setTextoSeguro('modal-perfil', carrera.perfil_egresado);
     setTextoSeguro('modal-requisitos', carrera.requisitos);
+    const imagenModal = document.getElementById('modal-imagen');
+    if (imagenModal) {
+        imagenModal.src = obtenerImagenCarrera(carrera);
+        imagenModal.alt = `Imagen de ${carrera.nombre}`;
+        imagenModal.onerror = () => {
+            imagenModal.onerror = null;
+            imagenModal.src = 'img/fachada-cetpro.jpeg';
+        };
+    }
 
     const turnosHtml = (carrera.turnos || []).map(t =>
-        `<li><strong>${t.nombre_turno}</strong> — ${t.vacantes} vacantes disponibles</li>`
+        `<li><strong>${escaparHtml(t.nombre_turno)}</strong> — ${Number(t.vacantes) || 0} vacantes disponibles</li>`
     ).join('');
     setHtmlSeguro('modal-turnos', turnosHtml);
 

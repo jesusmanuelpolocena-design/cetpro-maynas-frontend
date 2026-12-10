@@ -41,7 +41,7 @@ const DOCENTES_INICIALES = [
   { nombre: "RUIZ ASIU TONY HAROLD", cargo: "Docente", especialidad: "Soporte técnico" }
 ];
 
-const docentes = [...DOCENTES_INICIALES];
+let docentes = [...DOCENTES_INICIALES];
 
 function escaparTexto(texto) {
   const div = document.createElement("div");
@@ -80,7 +80,7 @@ function renderizarDocentes() {
     card.innerHTML = `
       <div class="docente-cabecera">
         <div class="docente-avatar coordinador">
-          ${obtenerIniciales(director.nombre)}
+          ${escaparTexto(obtenerIniciales(director.nombre))}
         </div>
         <div>
           <h3>${escaparTexto(director.nombre)}</h3>
@@ -127,7 +127,7 @@ function renderizarDocentes() {
       card.innerHTML = `
         <div class="docente-cabecera">
           <div class="docente-avatar ${esCoordinadora ? "coordinador" : ""}">
-            ${obtenerIniciales(docente.nombre)}
+            ${escaparTexto(obtenerIniciales(docente.nombre))}
           </div>
           <div>
             <h3>${escaparTexto(docente.nombre)}</h3>
@@ -162,7 +162,7 @@ function renderizarDocentes() {
       card.innerHTML = `
         <div class="docente-cabecera">
           <div class="docente-avatar ${esCoordinadora ? "coordinador" : ""}">
-            ${obtenerIniciales(docente.nombre)}
+            ${escaparTexto(obtenerIniciales(docente.nombre))}
           </div>
           <div>
             <h3>${escaparTexto(docente.nombre)}</h3>
@@ -192,4 +192,23 @@ function renderizarDocentes() {
 
 if (buscar) buscar.addEventListener("input", renderizarDocentes);
 
-renderizarDocentes();
+async function cargarDocentesPublicos() {
+  let huboError = false;
+  try {
+    const respuesta = await fetch("https://cetpro-maynas-api.onrender.com/api/docentes");
+    const resultado = await respuesta.json();
+    if (!respuesta.ok || !Array.isArray(resultado)) {
+      throw new Error(resultado.error || `El servidor respondió HTTP ${respuesta.status}.`);
+    }
+    docentes = resultado;
+  } catch (error) {
+    console.error("No se pudo cargar la plana docente actualizada:", error);
+    huboError = true;
+  }
+  renderizarDocentes();
+  if (huboError && resumen) {
+    resumen.textContent = "No se pudo cargar la plana actualizada; se muestran los datos guardados en esta página.";
+  }
+}
+
+cargarDocentesPublicos();
