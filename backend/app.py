@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 import os
 import random
 import re
@@ -100,6 +100,14 @@ MODULOS_POR_CARRERA = {
     ],
 }
 
+CONFIGURACION_PUBLICA_POR_DEFECTO = {
+    'fecha_inicio_matricula': None,
+    'fecha_fin_matricula': None,
+    'anuncio_titulo': '',
+    'anuncio_contenido': '',
+    'anuncio_activo': False,
+}
+
 
 def get_db_connection():
     return mysql.connector.connect(**DB_CONFIG)
@@ -123,6 +131,30 @@ def validar_acceso_personal():
     return None
 
 
+def serializar_configuracion_publica(configuracion):
+    if not configuracion:
+        return CONFIGURACION_PUBLICA_POR_DEFECTO.copy()
+
+    resultado = dict(configuracion)
+    for campo in ('fecha_inicio_matricula', 'fecha_fin_matricula'):
+        if resultado.get(campo):
+            resultado[campo] = resultado[campo].isoformat()
+    resultado['anuncio_activo'] = bool(resultado.get('anuncio_activo'))
+    return resultado
+
+
+def obtener_configuracion_publica(cursor):
+    cursor.execute(
+        """
+        SELECT fecha_inicio_matricula, fecha_fin_matricula,
+               anuncio_titulo, anuncio_contenido, anuncio_activo
+        FROM configuracion_sitio
+        WHERE id_configuracion = 1
+        """
+    )
+    return serializar_configuracion_publica(cursor.fetchone())
+
+
 # ---------------------------------------------------------
 # 0. COMPROBACIÓN DE ESTADO DEL SERVIDOR
 # ---------------------------------------------------------
@@ -138,6 +170,92 @@ def login_personal():
     if error_acceso:
         return error_acceso
     return jsonify({'mensaje': 'Acceso autorizado.'}), 200
+
+
+@app.route('/api/configuracion-publica', methods=['GET'])
+def obtener_configuracion_sitio():
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        return jsonify(obtener_configuracion_publica(cursor)), 200
+    except mysql.connector.Error as err:
+        print("ERROR MYSQL EN GET /api/configuracion-publica:", repr(err), flush=True)
+        return jsonify({'error': f'Error de base de datos: {err}'}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if conn and conn.is_connected():
+            conn.close()
+
+
+@app.route('/api/configuracion-publica', methods=['PUT'])
+def actualizar_configuracion_sitio():
+    error_acceso = validar_acceso_personal()
+    if error_acceso:
+        return error_acceso
+
+    datos = request.get_json(silent=True) or {}
+    fecha_inicio = datos.get('fecha_inicio_matricula') or None
+    fecha_fin = datos.get('fecha_fin_matricula') or None
+    anuncio_titulo = str(datos.get('anuncio_titulo') or '').strip()
+    anuncio_contenido = str(datos.get('anuncio_contenido') or '').strip()
+    anuncio_activo = datos.get('anuncio_activo') is True
+
+    try:
+        fecha_inicio = datetime.strptime(fecha_inicio, '%Y-%m-%d').date() if fecha_inicio else None
+        fecha_fin = datetime.strptime(fecha_fin, '%Y-%m-%d').date() if fecha_fin else None
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Las fechas deben tener un formato válido.'}), 400
+
+    if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
+        return jsonify({'error': 'La fecha de cierre no puede ser anterior a la fecha de inicio.'}), 400
+    if len(anuncio_titulo) > 120 or len(anuncio_contenido) > 2000:
+        return jsonify({'error': 'El título admite hasta 120 caracteres y el anuncio hasta 2000.'}), 400
+    if anuncio_activo and not anuncio_contenido:
+        return jsonify({'error': 'Escribe el contenido del anuncio antes de publicarlo.'}), 400
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO configuracion_sitio
+                (id_configuracion, fecha_inicio_matricula, fecha_fin_matricula,
+                 anuncio_titulo, anuncio_contenido, anuncio_activo)
+            VALUES (1, %s, %s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+                fecha_inicio_matricula = VALUES(fecha_inicio_matricula),
+                fecha_fin_matricula = VALUES(fecha_fin_matricula),
+                anuncio_titulo = VALUES(anuncio_titulo),
+                anuncio_contenido = VALUES(anuncio_contenido),
+                anuncio_activo = VALUES(anuncio_activo)
+            """,
+            (
+                fecha_inicio,
+                fecha_fin,
+                anuncio_titulo,
+                anuncio_contenido,
+                anuncio_activo
+            )
+        )
+        conn.commit()
+        cursor.close()
+        cursor = conn.cursor(dictionary=True)
+        return jsonify(obtener_configuracion_publica(cursor)), 200
+    except mysql.connector.Error as err:
+        if conn:
+            conn.rollback()
+        print("ERROR MYSQL EN PUT /api/configuracion-publica:", repr(err), flush=True)
+        return jsonify({'error': f'Error de base de datos: {err}'}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if conn and conn.is_connected():
+            conn.close()
 
 
 # ---------------------------------------------------------
@@ -216,6 +334,15 @@ def crear_solicitud_inscripcion():
     try:
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
+        configuracion = obtener_configuracion_publica(cursor)
+        hoy = date.today().isoformat()
+        fecha_inicio = configuracion['fecha_inicio_matricula']
+        fecha_fin = configuracion['fecha_fin_matricula']
+        if fecha_inicio and hoy < fecha_inicio:
+            return jsonify({'error': f'Las inscripciones abrirán el {fecha_inicio}.'}), 409
+        if fecha_fin and hoy > fecha_fin:
+            return jsonify({'error': 'El periodo de inscripción ya finalizó.'}), 409
+
         cursor.execute(
             """
             SELECT s.vacantes
@@ -286,7 +413,7 @@ def obtener_solicitudes_inscripcion():
         cursor.execute(
             """
             SELECT s.codigo_seguimiento, s.nombres, s.apellidos, s.correo, s.telefono,
-                   s.modulo, s.estado, s.fecha_solicitud,
+                   s.id_solicitud, s.modulo, s.estado, s.fecha_solicitud,
                    c.nombre AS carrera, t.nombre_turno AS turno
             FROM solicitudes_inscripcion s
             JOIN carreras c ON c.id_carrera = s.id_carrera
@@ -298,6 +425,59 @@ def obtener_solicitudes_inscripcion():
 
     except mysql.connector.Error as err:
         print("ERROR MYSQL EN GET /api/solicitudes-inscripcion:", repr(err), flush=True)
+        return jsonify({'error': f'Error de base de datos: {err}'}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if conn and conn.is_connected():
+            conn.close()
+
+
+@app.route('/api/solicitudes-inscripcion/<int:id_solicitud>/estado', methods=['PATCH'])
+def actualizar_estado_solicitud_inscripcion(id_solicitud):
+    error_acceso = validar_acceso_personal()
+    if error_acceso:
+        return error_acceso
+
+    datos = request.get_json(silent=True) or {}
+    nuevo_estado = datos.get('estado')
+    if nuevo_estado not in ('Aprobada', 'Rechazada'):
+        return jsonify({'error': 'El estado debe ser Aprobada o Rechazada.'}), 400
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT estado
+            FROM solicitudes_inscripcion
+            WHERE id_solicitud = %s
+            FOR UPDATE
+            """,
+            (id_solicitud,)
+        )
+        solicitud = cursor.fetchone()
+        if not solicitud:
+            return jsonify({'error': 'No se encontró la solicitud.'}), 404
+        if solicitud['estado'] in ('Aprobada', 'Rechazada', 'Cerrada'):
+            return jsonify({'error': 'Esta solicitud ya fue resuelta.'}), 409
+
+        cursor.execute(
+            """
+            UPDATE solicitudes_inscripcion
+            SET estado = %s
+            WHERE id_solicitud = %s
+            """,
+            (nuevo_estado, id_solicitud)
+        )
+        conn.commit()
+        return jsonify({'mensaje': f'Solicitud {nuevo_estado.lower()} correctamente.', 'estado': nuevo_estado}), 200
+    except mysql.connector.Error as err:
+        if conn:
+            conn.rollback()
+        print("ERROR MYSQL EN PATCH /api/solicitudes-inscripcion:", repr(err), flush=True)
         return jsonify({'error': f'Error de base de datos: {err}'}), 500
     finally:
         if cursor:

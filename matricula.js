@@ -7,6 +7,7 @@ const selectorTurno = document.getElementById("turno");
 const botonEnviar = document.getElementById("enviar");
 const mensaje = document.getElementById("mensaje");
 let carreras = [];
+let inscripcionAbierta = true;
 
 // Permite mostrar los módulos cuando la API desplegada aún no los incluye.
 const MODULOS_POR_CARRERA = {
@@ -208,7 +209,62 @@ function cargarModulos() {
 }
 
 function actualizarBoton() {
-  botonEnviar.disabled = !selectorCarrera.value || !selectorModulo.value || !selectorTurno.value;
+  botonEnviar.disabled = !inscripcionAbierta || !selectorCarrera.value || !selectorModulo.value || !selectorTurno.value;
+}
+
+async function cargarConfiguracionPublica() {
+  try {
+    const respuesta = await fetch(`${API_URL}/api/configuracion-publica`);
+    if (!respuesta.ok) throw new Error(`El servidor respondió HTTP ${respuesta.status}.`);
+    const configuracion = await respuesta.json();
+    const formatoFecha = (fecha) => {
+      if (!fecha) return "";
+      const [anio, mes, dia] = fecha.split("-").map(Number);
+      return new Date(anio, mes - 1, dia).toLocaleDateString("es-PE");
+    };
+
+    const fechas = document.getElementById("fechasConvocatoria");
+    if (configuracion.fecha_inicio_matricula || configuracion.fecha_fin_matricula) {
+      const inicio = formatoFecha(configuracion.fecha_inicio_matricula);
+      const fin = formatoFecha(configuracion.fecha_fin_matricula);
+      const textoFechas = inicio && fin
+        ? `Inscripciones: ${inicio} al ${fin}.`
+        : inicio
+          ? `Inscripciones desde el ${inicio}.`
+          : `Inscripciones hasta el ${fin}.`;
+      fechas.textContent = textoFechas;
+      fechas.hidden = false;
+    }
+
+    const anuncio = document.getElementById("anuncioConvocatoria");
+    if (configuracion.anuncio_activo && configuracion.anuncio_contenido) {
+      const titulo = document.createElement("strong");
+      titulo.textContent = configuracion.anuncio_titulo || "Anuncio institucional";
+      const contenido = document.createElement("p");
+      contenido.textContent = configuracion.anuncio_contenido;
+      anuncio.replaceChildren(titulo, contenido);
+      anuncio.hidden = false;
+    }
+
+    const hoy = new Date();
+    const fechaActual = [
+      hoy.getFullYear(),
+      String(hoy.getMonth() + 1).padStart(2, "0"),
+      String(hoy.getDate()).padStart(2, "0")
+    ].join("-");
+    const fechaInicio = configuracion.fecha_inicio_matricula;
+    const fechaFin = configuracion.fecha_fin_matricula;
+    if (fechaInicio && fechaActual < fechaInicio) {
+      inscripcionAbierta = false;
+      mostrarMensaje(`Las inscripciones abrirán el ${formatoFecha(fechaInicio)}.`, "error");
+    } else if (fechaFin && fechaActual > fechaFin) {
+      inscripcionAbierta = false;
+      mostrarMensaje("El periodo de inscripción ya finalizó.", "error");
+    }
+    actualizarBoton();
+  } catch (error) {
+    console.error("No se pudo cargar la configuración pública:", error);
+  }
 }
 
 selectorCarrera.addEventListener("change", () => {
@@ -272,3 +328,4 @@ formulario.addEventListener("submit", async (evento) => {
 });
 
 cargarCarreras();
+cargarConfiguracionPublica();

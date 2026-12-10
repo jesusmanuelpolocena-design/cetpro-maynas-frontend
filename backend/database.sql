@@ -63,11 +63,25 @@ CREATE TABLE IF NOT EXISTS solicitudes_inscripcion (
     id_carrera INT NOT NULL,
     id_turno INT NOT NULL,
     modulo VARCHAR(500) NOT NULL,
-    estado ENUM('Recibida', 'En revisión', 'Contactado', 'Cerrada') DEFAULT 'Recibida',
+    estado ENUM('Recibida', 'En revisión', 'Contactado', 'Cerrada', 'Aprobada', 'Rechazada') DEFAULT 'Recibida',
     fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_carrera) REFERENCES carreras(id_carrera),
     FOREIGN KEY (id_turno) REFERENCES secciones_turnos(id_turno)
 );
+
+CREATE TABLE IF NOT EXISTS configuracion_sitio (
+    id_configuracion TINYINT PRIMARY KEY,
+    fecha_inicio_matricula DATE NULL,
+    fecha_fin_matricula DATE NULL,
+    anuncio_titulo VARCHAR(120) NOT NULL DEFAULT '',
+    anuncio_contenido TEXT NOT NULL,
+    anuncio_activo BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO configuracion_sitio (id_configuracion, anuncio_contenido)
+VALUES (1, '')
+ON DUPLICATE KEY UPDATE id_configuracion = VALUES(id_configuracion);
 
 -- 6. Tabla de matrículas (RF-10, RF-12, RF-13)
 CREATE TABLE IF NOT EXISTS matriculas (

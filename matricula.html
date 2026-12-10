@@ -87,6 +87,17 @@
     }
 
     .ayuda { color: var(--muted); font-size: 0.8rem; }
+    .informacion-convocatoria {
+      margin: 0.8rem 0;
+      padding: 0.9rem 1rem;
+      color: #1e3a8a;
+      background: #dbeafe;
+      border-left: 4px solid var(--azul);
+      border-radius: 7px;
+      line-height: 1.5;
+    }
+    .informacion-convocatoria strong { display: block; margin-bottom: 0.2rem; }
+    .informacion-convocatoria p { margin: 0; white-space: pre-line; }
     .boton {
       min-height: 50px;
       padding: 0.8rem 1rem;
@@ -130,6 +141,8 @@
         <img class="logo-inscripcion" src="img/lg-maynas.png" alt="Logo CETPRO Maynas">
         <h1 id="titulo">Solicitud de inscripción</h1>
         <p>Completa tus datos y elige la especialidad y el turno de tu interés. No necesitas crear una cuenta.</p>
+        <div id="fechasConvocatoria" class="informacion-convocatoria" hidden></div>
+        <div id="anuncioConvocatoria" class="informacion-convocatoria" hidden></div>
       </div>
 
       <form id="formInscripcion">

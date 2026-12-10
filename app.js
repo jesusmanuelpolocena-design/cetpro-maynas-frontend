@@ -21,6 +21,7 @@ const catalogoCarrerasRespaldo = [
 
 // Al cargar la página, detectar si estamos en index.html o matricula.html
 document.addEventListener('DOMContentLoaded', () => {
+    cargarConfiguracionPublica();
     if (document.getElementById('contenedor-carreras')) {
         cargarCarrerasPublicas();
     }
@@ -28,6 +29,41 @@ document.addEventListener('DOMContentLoaded', () => {
         inicializarPortalMatricula();
     }
 });
+
+async function cargarConfiguracionPublica() {
+    try {
+        const respuesta = await fetch(`${API_URL}/api/configuracion-publica`);
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+        const configuracion = await respuesta.json();
+
+        const formatoFecha = (fecha) => {
+            if (!fecha) return '';
+            const [anio, mes, dia] = fecha.split('-').map(Number);
+            return new Date(anio, mes - 1, dia).toLocaleDateString('es-PE');
+        };
+        const fechas = document.getElementById('fechasMatriculaPublicas');
+        if (fechas && (configuracion.fecha_inicio_matricula || configuracion.fecha_fin_matricula)) {
+            const inicio = formatoFecha(configuracion.fecha_inicio_matricula);
+            const fin = formatoFecha(configuracion.fecha_fin_matricula);
+            fechas.textContent = inicio && fin
+                ? `Inscripciones: ${inicio} al ${fin}`
+                : inicio
+                    ? `Inscripciones desde el ${inicio}`
+                    : `Inscripciones hasta el ${fin}`;
+            fechas.hidden = false;
+        }
+
+        const anuncio = document.getElementById('anuncioPublico');
+        if (anuncio && configuracion.anuncio_activo && configuracion.anuncio_contenido) {
+            document.getElementById('tituloAnuncioPublico').textContent =
+                configuracion.anuncio_titulo || 'Anuncio institucional';
+            document.getElementById('contenidoAnuncioPublico').textContent = configuracion.anuncio_contenido;
+            anuncio.hidden = false;
+        }
+    } catch (error) {
+        console.error('No se pudo cargar el contenido público:', error);
+    }
+}
 
 // Helper seguro para asignar texto o HTML sin romper si falta un ID en el HTML
 function setTextoSeguro(id, texto) {
